@@ -593,6 +593,7 @@ if st.button("GENERATE ADVANCED RATINGS"):
                 "independent_index",
                 ascending=False
             )
+            st.session_state["advanced_ratings"] = ratings_df.copy()
 
             ratings_df["model_rank"] = range(
                 1, len(ratings_df) + 1
@@ -638,6 +639,250 @@ if st.button("GENERATE ADVANCED RATINGS"):
         st.error(
             f"Advanced ratings error: {error}"
         )
+# ---------- INDEPENDENT SPORTSBOOK PRICING ENGINE ----------
+
+import math
+
+st.divider()
+st.header("11. Independent Market Maker")
+
+st.caption(
+    "Proprietary research prices derived from adjusted "
+    "team efficiency ratings."
+)
+
+if "advanced_ratings" not in st.session_state:
+
+    st.warning(
+        "First generate your advanced team ratings "
+        "in Section 10."
+    )
+
+else:
+
+    price_df = st.session_state["advanced_ratings"].copy()
+
+    required_columns = [
+        "team",
+        "offensiveRating",
+        "defensiveRating"
+    ]
+
+    if not all(c in price_df.columns for c in required_columns):
+
+        st.error(
+            "Required rating columns are missing. "
+            "Check the imported API fields."
+        )
+
+    else:
+
+        price_df = price_df.dropna(
+            subset=required_columns
+        )
+
+        team_list = sorted(
+            price_df["team"].astype(str).unique()
+        )
+
+        st.subheader("Matchup Builder")
+
+        c1, c2 = st.columns(2)
+
+        with c1:
+            home_team = st.selectbox(
+                "Home Team",
+                team_list,
+                key="market_home"
+            )
+
+        with c2:
+            away_options = [
+                t for t in team_list
+                if t != home_team
+            ]
+
+            away_team = st.selectbox(
+                "Away Team",
+                away_options,
+                key="market_away"
+            )
+
+        c1, c2, c3 = st.columns(3)
+
+        with c1:
+            possessions = st.number_input(
+                "Projected possessions",
+                50.0, 90.0, 68.0, 0.5
+            )
+
+        with c2:
+            home_court = st.number_input(
+                "Home court advantage (points)",
+                0.0, 8.0, 3.0, 0.5
+            )
+
+        with c3:
+            margin_sd = st.number_input(
+                "Margin standard deviation",
+                5.0, 20.0, 11.0, 0.5
+            )
+
+        total_sd = st.number_input(
+            "Total standard deviation",
+            5.0, 25.0, 12.5, 0.5
+        )
+
+        neutral_court = st.checkbox(
+            "Neutral court"
+        )
+
+        def get_team_rating(name):
+
+            row = price_df[
+                price_df["team"].astype(str) == name
+            ].iloc[0]
+
+            return (
+                float(row["offensiveRating"]),
+                float(row["defensiveRating"])
+            )
+
+        def cdf(x, mean, sd):
+
+            return 0.5 * (
+                1 + math.erf(
+                    (x - mean) / (sd * math.sqrt(2))
+                )
+            )
+
+        def american_price(probability):
+
+            p = max(0.0001, min(0.9999, probability))
+
+            if p >= 0.5:
+                return round(-100 * p / (1-p))
+
+            return round(100 * (1-p) / p)
+
+        if st.button(
+            "PRICE MATCHUP",
+            type="primary"
+        ):
+
+            home_off, home_def = get_team_rating(
+                home_team
+            )
+
+            away_off, away_def = get_team_rating(
+                away_team
+            )
+
+            hca = 0 if neutral_court else home_court
+
+            home_points = (
+                possessions *
+                (home_off + away_def) / 200
+                + hca / 2
+            )
+
+            away_points = (
+                possessions *
+                (away_off + home_def) / 200
+                - hca / 2
+            )
+
+            projected_margin = (
+                home_points - away_points
+            )
+
+            projected_total = (
+                home_points + away_points
+            )
+
+            home_win = 1 - cdf(
+                0, projected_margin, margin_sd
+            )
+
+            away_win = 1 - home_win
+
+            st.session_state["last_market"] = {
+                "home": home_team,
+                "away": away_team,
+                "home_points": home_points,
+                "away_points": away_points,
+                "margin": projected_margin,
+                "total": projected_total,
+                "home_win": home_win,
+                "away_win": away_win
+            }
+
+        if "last_market" in st.session_state:
+
+            market = st.session_state["last_market"]
+
+            if (
+                market["home"] == home_team
+                and market["away"] == away_team
+            ):
+
+                st.divider()
+                st.subheader("Independent Fair Market")
+
+                a, b, c = st.columns(3)
+
+                a.metric(
+                    "Home projection",
+                    f'{market["home_points"]:.1f}'
+                )
+
+                b.metric(
+                    "Away projection",
+                    f'{market["away_points"]:.1f}'
+                )
+
+                c.metric(
+                    "Projected total",
+                    f'{market["total"]:.1f}'
+                )
+
+                st.subheader("Moneyline")
+
+                a, b = st.columns(2)
+
+                a.metric(
+                    home_team,
+                    f'{american_price(market["home_win"]):+d}',
+                    f'{market["home_win"]:.1%} win probability'
+                )
+
+                b.metric(
+                    away_team,
+                    f'{american_price(market["away_win"]):+d}',
+                    f'{market["away_win"]:.1%} win probability'
+                )
+
+                st.subheader("Fair Spread")
+
+                st.metric(
+                    "Home fair spread",
+                    f'{-market["margin"]:+.1f}'
+                )
+
+                st.subheader("Fair Game Total")
+
+                st.metric(
+                    "Projected total",
+                    f'{market["total"]:.1f}'
+                )
+
+                st.caption(
+                    "These are model estimates, not verified "
+                    "market prices. They exclude overtime "
+                    "and require calibration against historical games."
+                )
+
+
 
 
 
