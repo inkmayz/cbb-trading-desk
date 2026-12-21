@@ -351,7 +351,7 @@ st.header("8. Historical Game Data")
 
 selected_season = st.selectbox(
     "Select basketball season",
-    [2026, 2025, 2024],
+    [2027, 2026, 2025],
     format_func=lambda x: f"{x-1}-{str(x)[-2:]}"
 )
 
