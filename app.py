@@ -321,4 +321,169 @@ if st.button("LOAD REAL COLLEGE TEAMS"):
 
     except Exception as error:
         st.error(f"Team import failed: {error}")
+# ---------- HISTORICAL GAME DATA ENGINE ----------
+
+@st.cache_data(ttl=3600)
+def fetch_cbb_games(season):
+    import requests
+
+    key = st.secrets["CBBD_API_KEY"]
+
+    response = requests.get(
+        "https://api.collegebasketballdata.com/games",
+        headers={
+            "Authorization": f"Bearer {key}"
+        },
+        params={
+            "season": season,
+            "seasonType": "regular"
+        },
+        timeout=60
+    )
+
+    response.raise_for_status()
+
+    return response.json()
+
+
+st.divider()
+st.header("8. Historical Game Data")
+
+selected_season = st.selectbox(
+    "Select basketball season",
+    [2026, 2025, 2024],
+    format_func=lambda x: f"{x-1}-{str(x)[-2:]}"
+)
+
+if st.button("IMPORT GAME RESULTS"):
+
+    try:
+        games = fetch_cbb_games(selected_season)
+
+        if games:
+            games_df = pd.DataFrame(games)
+
+            st.session_state["cbb_games"] = games_df
+
+            st.success(
+                f"Imported {len(games_df)} games."
+            )
+
+            st.dataframe(
+                games_df.head(50),
+                use_container_width=True
+            )
+
+        else:
+            st.warning("No games returned.")
+
+    except Exception as error:
+        st.error(f"Game import failed: {error}")
+
+
+# ---------- PROPRIETARY POWER RATINGS ----------
+
+st.divider()
+st.header("9. Independent Team Power Ratings")
+
+
+def calculate_power_ratings(games_df):
+
+    if games_df is None or games_df.empty:
+        return pd.DataFrame()
+
+    required = [
+        "homeTeam",
+        "awayTeam",
+        "homePoints",
+        "awayPoints"
+    ]
+
+    if not all(col in games_df.columns for col in required):
+        st.error(
+            "Game response has unexpected fields. "
+            "Inspect the imported game records."
+        )
+        return pd.DataFrame()
+
+    completed = games_df.dropna(
+        subset=required
+    ).copy()
+
+    completed["home_margin"] = (
+        pd.to_numeric(completed["homePoints"])
+        - pd.to_numeric(completed["awayPoints"])
+    )
+
+    completed["away_margin"] = (
+        -completed["home_margin"]
+    )
+
+    teams = sorted(
+        set(completed["homeTeam"])
+        | set(completed["awayTeam"])
+    )
+
+    rows = []
+
+    for team in teams:
+
+        team_games = completed[
+            (completed["homeTeam"] == team)
+            | (completed["awayTeam"] == team)
+        ]
+
+        margins = []
+
+        for _, game in team_games.iterrows():
+
+            if game["homeTeam"] == team:
+                margins.append(game["home_margin"])
+            else:
+                margins.append(game["away_margin"])
+
+        rows.append({
+            "team": team,
+            "games": len(margins),
+            "average_margin": (
+                sum(margins) / len(margins)
+                if margins else 0
+            )
+        })
+
+    ratings = pd.DataFrame(rows)
+
+    ratings["power_rating"] = (
+        ratings["average_margin"]
+        - ratings["average_margin"].mean()
+    )
+
+    return ratings.sort_values(
+        "power_rating",
+        ascending=False
+    )
+
+
+if "cbb_games" in st.session_state:
+
+    ratings = calculate_power_ratings(
+        st.session_state["cbb_games"]
+    )
+
+    if not ratings.empty:
+
+        st.subheader("Team Power Rankings")
+
+        st.dataframe(
+            ratings,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.download_button(
+            "DOWNLOAD POWER RATINGS",
+            ratings.to_csv(index=False),
+            file_name="cbb_power_ratings.csv",
+            mime="text/csv"
+        )
 
