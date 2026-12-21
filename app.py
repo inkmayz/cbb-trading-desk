@@ -214,3 +214,49 @@ st.info(
     "proprietary team ratings, player projections, "
     "market history and backtesting."
 )
+# ---------- API CONNECTION TEST ----------
+
+import requests
+
+st.divider()
+st.header("6. College Basketball Data Connection")
+
+if st.button("TEST API CONNECTION", type="primary"):
+
+    try:
+        api_key = st.secrets["CBBD_API_KEY"]
+
+        response = requests.get(
+            "https://api.collegebasketballdata.com/teams",
+            headers={
+                "Authorization": f"Bearer {api_key}"
+            },
+            timeout=30
+        )
+
+        if response.status_code == 200:
+            teams = response.json()
+
+            st.success("API CONNECTION SUCCESSFUL!")
+
+            st.metric("Teams retrieved", len(teams))
+
+            st.write("Sample team records:")
+            st.json(teams[:5])
+
+        elif response.status_code == 401:
+            st.error("API key was not accepted. Check Secrets.")
+
+        elif response.status_code == 403:
+            st.error("Your API access does not permit this request.")
+
+        else:
+            st.error(
+                f"API returned HTTP {response.status_code}"
+            )
+
+    except KeyError:
+        st.error("CBBD_API_KEY is missing from Streamlit Secrets.")
+
+    except Exception as error:
+        st.error(f"Connection problem: {error}")
