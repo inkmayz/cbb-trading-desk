@@ -260,3 +260,65 @@ if st.button("TEST API CONNECTION", type="primary"):
 
     except Exception as error:
         st.error(f"Connection problem: {error}")
+# ---------- REAL COLLEGE BASKETBALL TEAMS ----------
+
+@st.cache_data(ttl=3600)
+def fetch_cbb_teams():
+    import requests
+
+    key = st.secrets["CBBD_API_KEY"]
+
+    response = requests.get(
+        "https://api.collegebasketballdata.com/teams",
+        headers={
+            "Authorization": f"Bearer {key}"
+        },
+        timeout=30
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
+st.divider()
+st.header("7. Live College Basketball Team Database")
+
+if st.button("LOAD REAL COLLEGE TEAMS"):
+
+    try:
+        teams = fetch_cbb_teams()
+
+        if teams:
+            team_df = pd.DataFrame(teams)
+
+            st.success(
+                f"Successfully loaded {len(team_df)} team records!"
+            )
+
+            search = st.text_input(
+                "Search teams",
+                key="team_search"
+            )
+
+            if search:
+                matches = team_df.astype(str).apply(
+                    lambda col: col.str.contains(
+                        search,
+                        case=False,
+                        na=False
+                    )
+                ).any(axis=1)
+
+                team_df = team_df[matches]
+
+            st.dataframe(
+                team_df,
+                use_container_width=True,
+                hide_index=True
+            )
+        else:
+            st.warning("No team records returned.")
+
+    except Exception as error:
+        st.error(f"Team import failed: {error}")
+
