@@ -1,0 +1,216 @@
+import streamlit as st
+import pandas as pd
+import math
+
+st.set_page_config(
+    page_title="CBB Trading Desk",
+    page_icon="🏀",
+    layout="wide"
+)
+
+st.title("🏀 CBB TRADING DESK")
+st.caption("Independent College Basketball Market Maker")
+
+st.sidebar.header("Trading Settings")
+
+season = st.sidebar.selectbox(
+    "Season",
+    ["2026-27", "2025-26"]
+)
+
+home_advantage = st.sidebar.slider(
+    "Home court advantage",
+    0.0, 6.0, 3.0, 0.5
+)
+
+margin_sd = st.sidebar.slider(
+    "Margin volatility",
+    5.0, 20.0, 11.5
+)
+
+total_sd = st.sidebar.slider(
+    "Total volatility",
+    5.0, 25.0, 12.5
+)
+
+vig = st.sidebar.slider(
+    "Market overround %",
+    0.0, 10.0, 4.5
+) / 100
+
+
+def normal_cdf(x, mean, sd):
+    return 0.5 * (
+        1 + math.erf(
+            (x - mean) / (sd * math.sqrt(2))
+        )
+    )
+
+
+def american_odds(p):
+    p = max(0.0001, min(0.9999, p))
+    if p >= 0.5:
+        return round(-100 * p / (1-p))
+    return round(100 * (1-p) / p)
+
+
+st.header("1. Matchup Builder")
+
+teams = [
+    "Duke", "North Carolina", "Kansas",
+    "Kentucky", "UConn", "Houston",
+    "Gonzaga", "Arizona", "Purdue",
+    "Alabama", "Tennessee", "Michigan State"
+]
+
+col1, col2 = st.columns(2)
+
+with col1:
+    home = st.selectbox("Home Team", teams)
+
+with col2:
+    away = st.selectbox(
+        "Away Team",
+        [t for t in teams if t != home]
+    )
+
+neutral = st.checkbox("Neutral court")
+
+st.header("2. Projection Inputs")
+
+c1, c2 = st.columns(2)
+
+with c1:
+    home_rating = st.number_input(
+        "Home team power rating",
+        value=85.0
+    )
+
+with c2:
+    away_rating = st.number_input(
+        "Away team power rating",
+        value=81.0
+    )
+
+pace = st.number_input(
+    "Projected possessions",
+    value=69.0
+)
+
+home_offense = st.number_input(
+    "Home offensive efficiency",
+    value=110.0
+)
+
+away_offense = st.number_input(
+    "Away offensive efficiency",
+    value=108.0
+)
+
+home_defense = st.number_input(
+    "Home defensive efficiency",
+    value=103.0
+)
+
+away_defense = st.number_input(
+    "Away defensive efficiency",
+    value=105.0
+)
+
+if st.button("GENERATE INDEPENDENT MARKET", type="primary"):
+
+    adjustment = 0 if neutral else home_advantage
+
+    projected_home = (
+        pace * (home_offense + away_defense) / 200
+        + adjustment / 2
+    )
+
+    projected_away = (
+        pace * (away_offense + home_defense) / 200
+        - adjustment / 2
+    )
+
+    margin = projected_home - projected_away
+    total = projected_home + projected_away
+
+    home_probability = (
+        1-normal_cdf(0, margin, margin_sd)
+    )
+
+    away_probability = 1-home_probability
+
+    fair_home_odds = american_odds(home_probability)
+    fair_away_odds = american_odds(away_probability)
+
+    st.divider()
+    st.header("3. Independent Market")
+
+    a, b, c, d = st.columns(4)
+
+    a.metric("Home Projection", f"{projected_home:.1f}")
+    b.metric("Away Projection", f"{projected_away:.1f}")
+    c.metric("Fair Spread", f"{-margin:+.1f}")
+    d.metric("Fair Total", f"{total:.1f}")
+
+    st.subheader("Moneyline")
+
+    a, b = st.columns(2)
+
+    a.metric(
+        home,
+        f"{fair_home_odds:+d}",
+        f"{home_probability:.1%}"
+    )
+
+    b.metric(
+        away,
+        f"{fair_away_odds:+d}",
+        f"{away_probability:.1%}"
+    )
+
+    st.subheader("Spread and Total")
+
+    spread_probability = 1-normal_cdf(
+        0, margin, margin_sd
+    )
+
+    over_probability = 1-normal_cdf(
+        total, total, total_sd
+    )
+
+    st.write(
+        f"Home projected spread: {-margin:+.1f}"
+    )
+
+    st.write(
+        f"Home cover probability at its fair spread: "
+        f"{spread_probability:.1%}"
+    )
+
+    st.write(
+        f"Over probability at projected total: "
+        f"{over_probability:.1%}"
+    )
+
+    st.caption(
+        "Research prototype. These projections use manual "
+        "inputs and are not validated sportsbook prices."
+    )
+
+st.divider()
+
+st.header("4. Sportsbook Comparison")
+
+st.write(
+    "Future module: bookmaker imports, opening lines, "
+    "closing lines, fair-price differences and CLV."
+)
+
+st.header("5. Trading Desk Development")
+
+st.info(
+    "Next upgrades: automated college basketball data, "
+    "proprietary team ratings, player projections, "
+    "market history and backtesting."
+)
