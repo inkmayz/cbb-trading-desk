@@ -781,15 +781,22 @@ else:
 
             hca = 0 if neutral_court else home_court
 
+            # League-average efficiency: offense + opponent defense must be
+            # measured against the average, not averaged together (averaging
+            # halves every matchup edge and shrinks favorites).
+            league_avg = float(
+                price_df["offensiveRating"].astype(float).mean()
+            )
+
             home_points = (
                 possessions *
-                (home_off + away_def) / 200
+                (home_off + away_def - league_avg) / 100
                 + hca / 2
             )
 
             away_points = (
                 possessions *
-                (away_off + home_def) / 200
+                (away_off + home_def - league_avg) / 100
                 - hca / 2
             )
 
