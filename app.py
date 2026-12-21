@@ -734,7 +734,8 @@ else:
         )
 
         neutral_court = st.checkbox(
-            "Neutral court"
+            "Neutral court",
+            key="market_neutral_court"
         )
 
         def get_team_rating(name):
