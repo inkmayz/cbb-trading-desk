@@ -1461,6 +1461,138 @@ else:
         st.info(
             "No sportsbook quotes saved for this matchup yet."
         )
+# ---------- LINE MOVEMENT TRACKER ----------
+
+st.divider()
+st.header("14. Line Movement & Market History")
+
+if "sportsbook_quotes" not in st.session_state:
+    st.session_state["sportsbook_quotes"] = []
+
+history = st.session_state["sportsbook_quotes"]
+
+if not history:
+
+    st.info("Save sportsbook quotes to begin tracking movement.")
+
+else:
+
+    history_df = pd.DataFrame(history)
+
+    selected_home = st.selectbox(
+        "Select home team",
+        sorted(history_df["home_team"].unique()),
+        key="movement_home"
+    )
+
+    matchup_history = history_df[
+        history_df["home_team"] == selected_home
+    ].copy()
+
+    selected_away = st.selectbox(
+        "Select away team",
+        sorted(matchup_history["away_team"].unique()),
+        key="movement_away"
+    )
+
+    matchup_history = matchup_history[
+        matchup_history["away_team"] == selected_away
+    ].copy()
+
+    matchup_history["date"] = pd.to_datetime(
+        matchup_history["date"]
+    )
+
+    matchup_history = matchup_history.sort_values(
+        "date"
+    )
+
+    st.subheader("Recorded Market History")
+
+    st.dataframe(
+        matchup_history[
+            [
+                "date",
+                "sportsbook",
+                "home_spread",
+                "home_odds",
+                "away_odds",
+                "total",
+                "over_odds",
+                "under_odds"
+            ]
+        ],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    movement_rows = []
+
+    for book, group in matchup_history.groupby(
+        "sportsbook"
+    ):
+
+        group = group.sort_values("date")
+
+        first = group.iloc[0]
+        latest = group.iloc[-1]
+
+        movement_rows.append({
+            "Sportsbook": book,
+            "Opening spread": first["home_spread"],
+            "Latest spread": latest["home_spread"],
+            "Spread movement": (
+                latest["home_spread"]
+                - first["home_spread"]
+            ),
+            "Opening total": first["total"],
+            "Latest total": latest["total"],
+            "Total movement": (
+                latest["total"] - first["total"]
+            ),
+            "Quotes recorded": len(group)
+        })
+
+    movement_df = pd.DataFrame(movement_rows)
+
+    st.subheader("Opening vs Latest Lines")
+
+    st.dataframe(
+        movement_df,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.subheader("Spread Movement")
+
+    st.bar_chart(
+        movement_df.set_index("Sportsbook")[
+            "Spread movement"
+        ]
+    )
+
+    st.subheader("Total Movement")
+
+    st.bar_chart(
+        movement_df.set_index("Sportsbook")[
+            "Total movement"
+        ]
+    )
+
+    st.download_button(
+        "EXPORT COMPLETE LINE HISTORY",
+        matchup_history.to_csv(index=False),
+        file_name="cbb_line_history.csv",
+        mime="text/csv",
+        key="export_line_history"
+    )
+
+    st.caption(
+        "Movement is calculated from the first and latest "
+        "quotes recorded in this session. It is not necessarily "
+        "the sportsbook's true opening line."
+    )
+
 
 
 
