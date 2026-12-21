@@ -486,4 +486,158 @@ if "cbb_games" in st.session_state:
             file_name="cbb_power_ratings.csv",
             mime="text/csv"
         )
+# ---------- ADJUSTED RATINGS ENGINE ----------
+
+@st.cache_data(ttl=3600)
+def fetch_adjusted_ratings(season):
+
+    import requests
+
+    key = st.secrets["CBBD_API_KEY"]
+
+    headers = {
+        "Authorization": f"Bearer {key}"
+    }
+
+    base = "https://api.collegebasketballdata.com"
+
+    adjusted_response = requests.get(
+        f"{base}/ratings/adjusted",
+        headers=headers,
+        params={"season": season},
+        timeout=30
+    )
+
+    adjusted_response.raise_for_status()
+
+    srs_response = requests.get(
+        f"{base}/ratings/srs",
+        headers=headers,
+        params={"season": season},
+        timeout=30
+    )
+
+    srs_response.raise_for_status()
+
+    return (
+        adjusted_response.json(),
+        srs_response.json()
+    )
+
+
+st.divider()
+st.header("10. Advanced Power Rating Model")
+
+rating_season = st.selectbox(
+    "Rating season",
+    [2027, 2026],
+    index=0,
+    key="rating_season"
+)
+
+if st.button("GENERATE ADVANCED RATINGS"):
+
+    try:
+
+        adjusted, srs = fetch_adjusted_ratings(
+            rating_season
+        )
+
+        if not adjusted:
+            st.warning(
+                "No adjusted ratings available yet."
+            )
+
+        else:
+
+            ratings_df = pd.DataFrame(adjusted)
+
+            srs_df = pd.DataFrame(srs)
+
+            if not srs_df.empty:
+                ratings_df = ratings_df.merge(
+                    srs_df[["teamId", "rating"]],
+                    on="teamId",
+                    how="left"
+                )
+
+            else:
+                ratings_df["rating"] = float("nan")
+
+            ratings_df["netRating"] = pd.to_numeric(
+                ratings_df["netRating"],
+                errors="coerce"
+            )
+
+            ratings_df["rating"] = pd.to_numeric(
+                ratings_df["rating"],
+                errors="coerce"
+            )
+
+            ratings_df["net_z"] = (
+                ratings_df["netRating"]
+                - ratings_df["netRating"].mean()
+            ) / ratings_df["netRating"].std()
+
+            ratings_df["srs_z"] = (
+                ratings_df["rating"]
+                - ratings_df["rating"].mean()
+            ) / ratings_df["rating"].std()
+
+            ratings_df["independent_index"] = (
+                0.70 * ratings_df["net_z"]
+                + 0.30 * ratings_df["srs_z"]
+            )
+
+            ratings_df = ratings_df.sort_values(
+                "independent_index",
+                ascending=False
+            )
+
+            ratings_df["model_rank"] = range(
+                1, len(ratings_df) + 1
+            )
+
+            st.success(
+                f"Loaded {len(ratings_df)} team ratings."
+            )
+
+            st.caption(
+                "Experimental composite: 70% adjusted net "
+                "rating z-score + 30% SRS z-score. "
+                "This is a research index, not a validated "
+                "predictive model."
+            )
+
+            st.dataframe(
+                ratings_df[
+                    [
+                        "model_rank",
+                        "team",
+                        "conference",
+                        "offensiveRating",
+                        "defensiveRating",
+                        "netRating",
+                        "rating",
+                        "independent_index"
+                    ]
+                ],
+                use_container_width=True,
+                hide_index=True
+            )
+
+            st.download_button(
+                "DOWNLOAD ADVANCED RATINGS",
+                ratings_df.to_csv(index=False),
+                file_name="cbb_advanced_ratings.csv",
+                mime="text/csv"
+            )
+
+    except Exception as error:
+
+        st.error(
+            f"Advanced ratings error: {error}"
+        )
+
+
 
