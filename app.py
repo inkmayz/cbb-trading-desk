@@ -882,6 +882,266 @@ else:
                     "market prices. They exclude overtime "
                     "and require calibration against historical games."
                 )
+# ---------- SPREAD AND TOTALS MARKET PRICER ----------
+
+st.divider()
+st.header("12. Spread & Totals Trading Screen")
+
+if "last_market" not in st.session_state:
+
+    st.info("Generate a matchup in Section 11 first.")
+
+else:
+
+    market = st.session_state["last_market"]
+
+    mu = market["margin"]
+    projected_total = market["total"]
+
+    st.caption(
+        f'{market["away"]} @ {market["home"]} | '
+        "Independent model pricing"
+    )
+
+    def market_cdf(x, mean, sd):
+        return 0.5 * (
+            1 + math.erf(
+                (x - mean) / (sd * math.sqrt(2))
+            )
+        )
+
+    def market_american_odds(p):
+
+        p = max(0.0001, min(0.9999, p))
+
+        if p >= 0.5:
+            return round(-100 * p / (1-p))
+
+        return round(100 * (1-p) / p)
+
+    def implied_probability(odds):
+
+        if odds < 0:
+            return abs(odds) / (abs(odds) + 100)
+
+        return 100 / (odds + 100)
+
+    def expected_value(p, odds):
+
+        if odds < 0:
+            profit = 10000 / abs(odds)
+        else:
+            profit = odds
+
+        return (
+            p * profit - (1-p) * 100
+        )
+
+    st.subheader("Spread Market")
+
+    home_line = st.number_input(
+        "Home spread handicap",
+        value=round(-mu * 2) / 2,
+        step=0.5,
+        key="spread_home_line"
+    )
+
+    away_line = -home_line
+
+    margin_sd_market = st.number_input(
+        "Margin volatility",
+        min_value=5.0,
+        max_value=20.0,
+        value=11.0,
+        step=0.5,
+        key="spread_market_sd"
+    )
+
+    home_cover = 1 - market_cdf(
+        -home_line,
+        mu,
+        margin_sd_market
+    )
+
+    away_cover = 1 - home_cover
+
+    st.write(
+        f"**{market['home']} {home_line:+.1f}**"
+    )
+
+    st.metric(
+        "Home cover probability",
+        f"{home_cover:.2%}"
+    )
+
+    st.metric(
+        "Home fair spread odds",
+        f"{market_american_odds(home_cover):+d}"
+    )
+
+    st.write(
+        f"**{market['away']} {away_line:+.1f}**"
+    )
+
+    st.metric(
+        "Away cover probability",
+        f"{away_cover:.2%}"
+    )
+
+    st.metric(
+        "Away fair spread odds",
+        f"{market_american_odds(away_cover):+d}"
+    )
+
+    st.divider()
+    st.subheader("Game Total Market")
+
+    total_line = st.number_input(
+        "Sportsbook total line",
+        value=round(projected_total * 2) / 2,
+        step=0.5,
+        key="market_total_line"
+    )
+
+    total_sd_market = st.number_input(
+        "Total volatility",
+        min_value=5.0,
+        max_value=25.0,
+        value=12.5,
+        step=0.5,
+        key="market_total_sd"
+    )
+
+    over_probability = 1 - market_cdf(
+        total_line,
+        projected_total,
+        total_sd_market
+    )
+
+    under_probability = 1 - over_probability
+
+    a, b = st.columns(2)
+
+    a.metric(
+        "Over probability",
+        f"{over_probability:.2%}"
+    )
+
+    a.metric(
+        "Fair Over odds",
+        f"{market_american_odds(over_probability):+d}"
+    )
+
+    b.metric(
+        "Under probability",
+        f"{under_probability:.2%}"
+    )
+
+    b.metric(
+        "Fair Under odds",
+        f"{market_american_odds(under_probability):+d}"
+    )
+
+    st.divider()
+    st.subheader("Sportsbook Price Comparison")
+
+    st.caption(
+        "Enter prices from a sportsbook to compare "
+        "its offered odds with your model."
+    )
+
+    book_home = st.number_input(
+        "Sportsbook home spread odds",
+        value=-110,
+        step=5,
+        key="book_home_spread"
+    )
+
+    book_away = st.number_input(
+        "Sportsbook away spread odds",
+        value=-110,
+        step=5,
+        key="book_away_spread"
+    )
+
+    book_over = st.number_input(
+        "Sportsbook Over odds",
+        value=-110,
+        step=5,
+        key="book_over"
+    )
+
+    book_under = st.number_input(
+        "Sportsbook Under odds",
+        value=-110,
+        step=5,
+        key="book_under"
+    )
+
+    if st.button(
+        "COMPARE MARKET PRICES",
+        key="compare_market_prices"
+    ):
+
+        prices = [
+            book_home,
+            book_away,
+            book_over,
+            book_under
+        ]
+
+        if any(x == 0 for x in prices):
+
+            st.error("American odds cannot equal zero.")
+
+        else:
+
+            comparisons = [
+                ("Home spread", home_cover, book_home),
+                ("Away spread", away_cover, book_away),
+                ("Over", over_probability, book_over),
+                ("Under", under_probability, book_under)
+            ]
+
+            results = []
+
+            for name, model_p, book_odds in comparisons:
+
+                book_p = implied_probability(book_odds)
+
+                results.append({
+                    "Market": name,
+                    "Model probability": model_p,
+                    "Book implied probability": book_p,
+                    "Probability difference": model_p - book_p,
+                    "Model fair odds": market_american_odds(model_p),
+                    "Book odds": book_odds,
+                    "Model EV per $100 stake": expected_value(
+                        model_p,
+                        book_odds
+                    )
+                })
+
+            comparison_df = pd.DataFrame(results)
+
+            st.dataframe(
+                comparison_df.style.format({
+                    "Model probability": "{:.2%}",
+                    "Book implied probability": "{:.2%}",
+                    "Probability difference": "{:+.2%}",
+                    "Model EV per $100 stake": "${:+.2f}"
+                }),
+                use_container_width=True,
+                hide_index=True
+            )
+
+            st.caption(
+                "EV assumes the model probability is correct. "
+                "It excludes pushes, limits, fees and execution "
+                "risk. Positive estimated EV is not proof of "
+                "a profitable opportunity."
+            )
+
 
 
 
