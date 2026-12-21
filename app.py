@@ -1141,6 +1141,327 @@ else:
                 "risk. Positive estimated EV is not proof of "
                 "a profitable opportunity."
             )
+# ---------- MULTI-SPORTSBOOK TRADING SCREEN ----------
+
+st.divider()
+st.header("13. Sportsbook Trading Desk")
+
+if "last_market" not in st.session_state:
+
+    st.warning(
+        "Generate a matchup in Section 11 first."
+    )
+
+else:
+
+    import datetime
+
+    market = st.session_state["last_market"]
+
+    st.caption(
+        f'{market["away"]} @ {market["home"]}'
+    )
+
+    st.session_state.setdefault(
+        "sportsbook_quotes", []
+    )
+
+    st.subheader("Enter Sportsbook Prices")
+
+    with st.form("sportsbook_quote_form"):
+
+        book_name = st.text_input(
+            "Sportsbook name",
+            placeholder="Example: DraftKings",
+            key="desk_book_name"
+        )
+
+        c1, c2 = st.columns(2)
+
+        with c1:
+
+            quoted_spread = st.number_input(
+                "Home spread",
+                value=float(
+                    round(-market["margin"] * 2) / 2
+                ),
+                step=0.5,
+                key="desk_quoted_spread"
+            )
+
+            home_odds = st.number_input(
+                "Home spread odds",
+                value=-110,
+                step=5,
+                key="desk_home_odds"
+            )
+
+            away_odds = st.number_input(
+                "Away spread odds",
+                value=-110,
+                step=5,
+                key="desk_away_odds"
+            )
+
+        with c2:
+
+            quoted_total = st.number_input(
+                "Game total",
+                value=float(
+                    round(market["total"] * 2) / 2
+                ),
+                step=0.5,
+                key="desk_quoted_total"
+            )
+
+            over_odds = st.number_input(
+                "Over odds",
+                value=-110,
+                step=5,
+                key="desk_over_odds"
+            )
+
+            under_odds = st.number_input(
+                "Under odds",
+                value=-110,
+                step=5,
+                key="desk_under_odds"
+            )
+
+        submitted = st.form_submit_button(
+            "SAVE SPORTSBOOK QUOTE",
+            type="primary"
+        )
+
+    if submitted:
+
+        if not book_name.strip():
+
+            st.error("Enter a sportsbook name.")
+
+        elif any(
+            x == 0
+            for x in [
+                home_odds,
+                away_odds,
+                over_odds,
+                under_odds
+            ]
+        ):
+
+            st.error("Odds cannot equal zero.")
+
+        else:
+
+            quote = {
+                "date": datetime.datetime.now().isoformat(
+                    timespec="seconds"
+                ),
+                "home_team": market["home"],
+                "away_team": market["away"],
+                "sportsbook": book_name.strip(),
+                "home_spread": quoted_spread,
+                "home_odds": home_odds,
+                "away_odds": away_odds,
+                "total": quoted_total,
+                "over_odds": over_odds,
+                "under_odds": under_odds
+            }
+
+            st.session_state[
+                "sportsbook_quotes"
+            ].append(quote)
+
+            st.success(
+                f"Saved quote from {book_name}."
+            )
+
+    # Only compare quotes for the selected matchup.
+
+    matchup_quotes = [
+        q for q in st.session_state[
+            "sportsbook_quotes"
+        ]
+        if q["home_team"] == market["home"]
+        and q["away_team"] == market["away"]
+    ]
+
+    if matchup_quotes:
+
+        quotes_df = pd.DataFrame(matchup_quotes)
+
+        st.divider()
+        st.subheader("Market Consensus")
+
+        spread_consensus = quotes_df[
+            "home_spread"
+        ].median()
+
+        total_consensus = quotes_df[
+            "total"
+        ].median()
+
+        a, b, c = st.columns(3)
+
+        a.metric(
+            "Sportsbooks tracked",
+            len(quotes_df)
+        )
+
+        b.metric(
+            "Consensus home spread",
+            f"{spread_consensus:+.1f}"
+        )
+
+        c.metric(
+            "Consensus total",
+            f"{total_consensus:.1f}"
+        )
+
+        st.subheader("Book-by-Book Quotes")
+
+        st.dataframe(
+            quotes_df[
+                [
+                    "sportsbook",
+                    "home_spread",
+                    "home_odds",
+                    "away_odds",
+                    "total",
+                    "over_odds",
+                    "under_odds"
+                ]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        # Calculate no-vig probabilities.
+
+        def desk_implied_probability(odds):
+
+            if odds < 0:
+                return abs(odds) / (
+                    abs(odds) + 100
+                )
+
+            return 100 / (odds + 100)
+
+        def desk_cdf(x, mean, sd):
+
+            return 0.5 * (
+                1 + math.erf(
+                    (x - mean) /
+                    (sd * math.sqrt(2))
+                )
+            )
+
+        margin_sd = 11.0
+        total_sd = 12.5
+
+        results = []
+
+        for q in matchup_quotes:
+
+            # Spread no-vig calculation.
+
+            raw_home = desk_implied_probability(
+                q["home_odds"]
+            )
+
+            raw_away = desk_implied_probability(
+                q["away_odds"]
+            )
+
+            spread_sum = raw_home + raw_away
+
+            fair_book_home = (
+                raw_home / spread_sum
+            )
+
+            model_home_cover = 1 - desk_cdf(
+                -q["home_spread"],
+                market["margin"],
+                margin_sd
+            )
+
+            # Total no-vig calculation.
+
+            raw_over = desk_implied_probability(
+                q["over_odds"]
+            )
+
+            raw_under = desk_implied_probability(
+                q["under_odds"]
+            )
+
+            total_sum = raw_over + raw_under
+
+            fair_book_over = (
+                raw_over / total_sum
+            )
+
+            model_over = 1 - desk_cdf(
+                q["total"],
+                market["total"],
+                total_sd
+            )
+
+            results.append({
+                "Sportsbook": q["sportsbook"],
+                "Book no-vig home probability": fair_book_home,
+                "Model home cover probability": model_home_cover,
+                "Home probability difference": (
+                    model_home_cover - fair_book_home
+                ),
+                "Book no-vig over probability": fair_book_over,
+                "Model over probability": model_over,
+                "Over probability difference": (
+                    model_over - fair_book_over
+                )
+            })
+
+        comparison = pd.DataFrame(results)
+
+        st.divider()
+        st.subheader("Model vs Sportsbook")
+
+        st.dataframe(
+            comparison.style.format({
+                "Book no-vig home probability": "{:.2%}",
+                "Model home cover probability": "{:.2%}",
+                "Home probability difference": "{:+.2%}",
+                "Book no-vig over probability": "{:.2%}",
+                "Model over probability": "{:.2%}",
+                "Over probability difference": "{:+.2%}"
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        st.caption(
+            "Positive probability differences indicate "
+            "the model estimates a higher probability than "
+            "the book's no-vig probability. These are "
+            "model disagreements, not verified betting edges. "
+            "The calculations assume normal distributions "
+            "and do not model pushes."
+        )
+
+        st.download_button(
+            "DOWNLOAD SPORTSBOOK QUOTES",
+            quotes_df.to_csv(index=False),
+            file_name="cbb_sportsbook_quotes.csv",
+            mime="text/csv",
+            key="download_sportsbook_quotes"
+        )
+
+    else:
+
+        st.info(
+            "No sportsbook quotes saved for this matchup yet."
+        )
+
 
 
 
