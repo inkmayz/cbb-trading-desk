@@ -30,7 +30,7 @@ margin_sd = st.sidebar.slider(
 
 total_sd = st.sidebar.slider(
     "Total volatility",
-    5.0, 25.0, 16.0
+    5.0, 25.0, 17.0
 )
 
 vig = st.sidebar.slider(
@@ -810,7 +810,7 @@ else:
 
         with c4:
             total_sd = st.number_input(
-                "Total standard deviation", 5.0, 25.0, 16.0, 0.5
+                "Total standard deviation", 5.0, 25.0, 17.0, 0.5
             )
 
         c1, c2, c3 = st.columns(3)
@@ -1170,6 +1170,101 @@ else:
                 st.dataframe(cal.round(3), use_container_width=True,
                              hide_index=True)
 
+# ---------- WALK-FORWARD MODEL ----------
+
+import cbb_model
+
+st.divider()
+st.header("11B. Walk-Forward Model (backtested)")
+
+st.caption(
+    "Opponent-adjusted offense, defense and pace, re-solved from every "
+    "completed game this season, starting from a roster-based preseason "
+    "rating. No API key needed. Run backtest.py to reproduce its record."
+)
+
+
+@st.cache_resource(ttl=3 * 3600, show_spinner="Rating every D1 team...")
+def load_walk_forward():
+    return cbb_model.current()
+
+
+if st.button("LOAD WALK-FORWARD MODEL", type="primary"):
+    st.session_state["use_walk_forward"] = True
+
+if st.session_state.get("use_walk_forward"):
+
+    try:
+        wf_ratings, wf_table, wf_schedule = load_walk_forward()
+    except Exception as error:
+        st.error(f"Could not load game data: {error}")
+        wf_table = None
+
+    if wf_table is not None:
+
+        st.caption(f"Includes games through {wf_ratings.day:%B %d, %Y}.")
+
+        wf_columns = {
+            "home_points": "home pts", "away_points": "away pts",
+            "margin": "home margin", "home_games": None, "away_games": None
+        }
+
+        st.subheader("Upcoming Games")
+        wf_days = st.slider("Days ahead", 1, 14, 3, key="wf_days")
+        wf_slate = cbb_model.upcoming(wf_ratings, wf_schedule, wf_days)
+
+        if wf_slate.empty:
+            st.info("No D1 games scheduled in this window. Try more days.")
+        else:
+            st.dataframe(wf_slate.round(1), use_container_width=True,
+                         hide_index=True, column_config=wf_columns)
+
+        with st.expander("Team ratings"):
+            st.dataframe(wf_table.drop(columns="id").round(1),
+                         use_container_width=True, hide_index=True)
+
+        st.subheader("Price a Matchup")
+        wf_ids = dict(zip(wf_table["team"], wf_table["id"]))
+        wf_names = sorted(wf_ids)
+        c1, c2 = st.columns(2)
+        wf_home = c1.selectbox("Home Team", wf_names, key="wf_home")
+        wf_away = c2.selectbox(
+            "Away Team", [t for t in wf_names if t != wf_home], key="wf_away"
+        )
+        wf_neutral = st.checkbox("Neutral court", key="wf_neutral")
+
+        wf_p = wf_ratings.predict(
+            [wf_ids[wf_home]], [wf_ids[wf_away]], [wf_neutral]
+        ).iloc[0]
+
+        a, b, c, d = st.columns(4)
+        a.metric(wf_home, f"{wf_p['home_points']:.1f}")
+        b.metric(wf_away, f"{wf_p['away_points']:.1f}")
+        c.metric("Fair home spread", f"{-wf_p['margin']:+.1f}")
+        d.metric("Fair total", f"{wf_p['total']:.1f}")
+
+        st.caption(
+            f"Two-thirds of games land within {cbb_model.MARGIN_SD:.0f} points "
+            f"of the margin and {cbb_model.TOTAL_SD:.0f} of the total. "
+            "Injuries and lineup news are not included."
+        )
+
+        if st.button("USE IN SECTIONS 12-14", key="wf_use"):
+            st.session_state["last_market"] = {
+                "home": wf_home, "away": wf_away,
+                "margin": float(wf_p["margin"]), "total": float(wf_p["total"]),
+            }
+            for wf_key in ("spread_home_line", "market_total_line",
+                           "desk_quoted_spread", "desk_quoted_total"):
+                st.session_state.pop(wf_key, None)
+
+        st.warning(
+            "In backtests this model has not shown a reliable edge over the "
+            "spread. A large gap to the market more often means missing news "
+            "than a good bet, and the EV figures below assume the model is "
+            "right."
+        )
+
 # ---------- SPREAD AND TOTALS MARKET PRICER ----------
 
 st.divider()
@@ -1240,7 +1335,7 @@ else:
         "Margin volatility",
         min_value=5.0,
         max_value=20.0,
-        value=11.0,
+        value=11.5,
         step=0.5,
         key="spread_market_sd"
     )
@@ -1295,7 +1390,7 @@ else:
         "Total volatility",
         min_value=5.0,
         max_value=25.0,
-        value=12.5,
+        value=17.0,
         step=0.5,
         key="market_total_sd"
     )
@@ -1644,8 +1739,8 @@ else:
                 )
             )
 
-        margin_sd = 11.0
-        total_sd = 12.5
+        margin_sd = 11.5
+        total_sd = 17.0
 
         results = []
 
