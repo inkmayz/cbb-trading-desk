@@ -1,5 +1,6 @@
 import pandas as pd
 
+import cbb_model
 import daily
 
 NOW = pd.Timestamp("2026-12-23T12:00Z")
@@ -79,3 +80,24 @@ def test_first_half_and_team_total_numbers():
     assert set(d.loc["Team total"].need) == {"Home over 79.5 or lower", "Away under 70.5 or higher"}
     dearer = daily.half_and_team_totals(b, -120).set_index("bet").loc["1st half"]
     assert dearer.need == "Home -5.0 or better"
+
+
+def test_past_picks_are_graded_by_team_and_line():
+    start = {"mu": 100.0, "hca": 3.0, "pace": 68.0, "teams": {11: [20.0, 0, 0], 22: [-20.0, 0, 0]}}
+    sched = pd.DataFrame([{"game_id": 9, "home_id": 11, "away_id": 22, "neutral_site": False}])
+    ids, daily.TEAM_IDS = daily.TEAM_IDS, {1: 11, 2: 22}
+    try:
+        game = dict(id=5, sourceId="9", startDate=NOW.isoformat(), status="final", homeTeamId=1,
+                    awayTeamId=2, homeTeam="Strong", awayTeam="Weak", homePoints=80, awayPoints=70)
+        lines = [{"gameId": 5, "lines": [{"provider": "A", "spread": -10.5, "spreadOpen": -9.5,
+                                          "overUnder": None, "overUnderOpen": None}]}]
+        args = [game], lines, cbb_model.Ratings(start), sched, NOW
+        close, opening = daily.score_board(*args), daily.score_board(*args, opening=True)
+        unplayed = daily.score_board([{**game, "status": "scheduled"}], *args[1:])
+    finally:
+        daily.TEAM_IDS = ids
+    assert (close.pick[0], close.result[0]) == ("Strong -10.5", "loss")
+    assert (opening.pick[0], opening.result[0]) == ("Strong -9.5", "win")
+    assert unplayed.empty
+    s = daily.past_summary(close).set_index("picks")
+    assert s.loc["spreads, gap 2+", "record"] == "0-1-0" and s.loc["spreads, gap 2+", "units"] == -1.1

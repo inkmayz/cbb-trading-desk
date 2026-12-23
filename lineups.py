@@ -4,8 +4,6 @@ The ratings already reflect how often each player has been available, so only
 the difference from that counts: a player who has missed half the season is
 half priced in. Fitted on 2017-18 through 2024-25; checked on later seasons.
 """
-import json
-
 import pandas as pd
 
 import cbb_model
@@ -48,9 +46,11 @@ def regulars(players):
     return t.sort_values(["team_id", "mpg"], ascending=[True, False], ignore_index=True)
 
 
-def current(folder=None):
-    season = int(json.loads(cbb_model.PRIORS_FILE.read_text())["season"])
-    return regulars(cbb_model.read("players", season, folder))
+def current(folder=None, before=None):
+    players = cbb_model.read("players", cbb_model.current_season(), folder)
+    if before is not None:
+        players = players[pd.to_datetime(players.game_date) < pd.Timestamp(before)]
+    return regulars(players)
 
 
 def missing(table, team, out=None):
