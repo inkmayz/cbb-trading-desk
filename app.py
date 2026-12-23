@@ -118,6 +118,34 @@ if st.session_state.get("show_daily"):
                 f"totals. You need {cbb_model.BREAK_EVEN:.1%} to break even at "
                 "-110, which takes a spread gap of about 3 points."
             )
+            st.subheader("First Half & Team Totals")
+            half_odds = st.select_slider(
+                "Your sportsbook's price", [-125, -120, -115, -110, -105],
+                value=-110, key="half_odds"
+            )
+            half_view = daily.half_and_team_totals(daily_board, half_odds)
+            half_view["start"] = half_view["start"].dt.tz_convert(
+                "America/New_York").dt.strftime("%a %-I:%M %p ET")
+            half_view["lean"] = half_view["lean"].map({True: "✅", False: ""})
+            for half_bet in ("1st half", "Team total"):
+                st.write(f"**{half_bet}s**")
+                st.dataframe(
+                    half_view.loc[
+                        half_view["bet"] == half_bet,
+                        ["lean", "need", "fair", "gap", "game", "start"]
+                    ],
+                    use_container_width=True, hide_index=True,
+                    column_config={"need": "break-even number",
+                                   "fair": "fair line"}
+                )
+            st.caption(
+                "Find the line at your sportsbook. If it is worse than the "
+                "break-even number, skip it. These are derived from the full-game "
+                "lines, not posted lines, and are for paper betting: no edge has "
+                "been proven. Fair line is for the team or side named. ✅ marks "
+                "the bigger disagreements."
+            )
+
             st.subheader("Injury Check")
             daily_flagged = daily_view[
                 (daily_view["market"] == "spread")

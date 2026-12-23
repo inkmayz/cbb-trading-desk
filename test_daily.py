@@ -65,3 +65,17 @@ def test_win_estimate_is_shrunk_toward_the_line():
     assert win_probability(0, SPREAD_TRUST, MARGIN_SD) == 0.5
     assert 0.52 < win_probability(3, SPREAD_TRUST, MARGIN_SD) < 0.53
     assert win_probability(-3, SPREAD_TRUST, MARGIN_SD) < 0.5
+
+
+def test_first_half_and_team_total_numbers():
+    base = dict(game_id=1, start=NOW, away="Away", home="Home", gap=0)
+    b = pd.DataFrame([{**base, "market": "spread", "market_line": -10.0, "model": -14.0},
+                      {**base, "market": "total", "market_line": 150.0, "model": 150.0}])
+    d = daily.half_and_team_totals(b).set_index("bet")
+    half = d.loc["1st half"]
+    # Market 1H -5.7, model -8.0, estimate -6.3; needs about half a point to spare.
+    assert half.fair == -6.3 and half.need == "Home -5.5 or better" and half.lean
+    # Home implied 80, model 82; away implied 70, model 68.
+    assert set(d.loc["Team total"].need) == {"Home over 79.5 or lower", "Away under 70.5 or higher"}
+    dearer = daily.half_and_team_totals(b, -120).set_index("bet").loc["1st half"]
+    assert dearer.need == "Home -5.0 or better"
