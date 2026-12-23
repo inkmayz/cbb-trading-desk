@@ -40,3 +40,13 @@ def test_batch_matches_day_by_day():
     cut = g.date.unique()[15]
     split = fit(g[g.date < cut]).add(g[g.date >= cut])
     assert np.allclose(split.x, fit(g).x)
+
+
+def test_neutral_sites_lower_the_total_but_not_the_margin():
+    import cbb_model
+    r = cbb_model.Ratings({"mu": 100.0, "hca": 0.0, "pace": 70.0,
+                           "teams": {1: [10.0, 0, 0], 2: [0.0, 0, 0]}})
+    home, neutral = r.predict([1, 1], [2, 2], [False, True]).itertuples()
+    assert abs(neutral.total - home.total - cbb_model.NEUTRAL_TOTAL) < 1e-9
+    assert abs(neutral.margin - home.margin) < 1e-9
+    assert abs(neutral.home_points + neutral.away_points - neutral.total) < 1e-9

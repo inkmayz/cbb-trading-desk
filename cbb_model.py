@@ -29,6 +29,9 @@ MARGIN_SD, TOTAL_SD = 11.5, 17.0
 # Share of the gap between model and line that has held up against closing
 # lines (2017-18 onward). The rest is the market knowing something we do not.
 SPREAD_TRUST, TOTAL_TRUST = 0.25, 0.10
+# Neutral-site totals finished about a point under the model in 2017-18
+# through 2024-25. Taken evenly from both teams, so margins do not move.
+NEUTRAL_TOTAL = -1.0
 BREAK_EVEN = 110 / 210  # at -110
 
 
@@ -174,10 +177,12 @@ class Ratings:
         n, x = self.n, self.x
         h = np.array([self.ix[t] for t in home], int)
         a = np.array([self.ix[t] for t in away], int)
-        edge = np.where(np.asarray(neutral, bool), 0.0, x[2 * n + 1])
+        neutral = np.asarray(neutral, bool)
+        edge = np.where(neutral, 0.0, x[2 * n + 1])
+        shift = np.where(neutral, NEUTRAL_TOTAL / 2, 0.0)
         pace = self.xp[n] + self.xp[h] + self.xp[a]
-        hp = (x[2 * n] + x[h] + x[n + a] + edge) * pace / 100
-        ap = (x[2 * n] + x[a] + x[n + h] - edge) * pace / 100
+        hp = (x[2 * n] + x[h] + x[n + a] + edge) * pace / 100 + shift
+        ap = (x[2 * n] + x[a] + x[n + h] - edge) * pace / 100 + shift
         return pd.DataFrame({"home_points": hp, "away_points": ap, "pace": pace,
                              "margin": hp - ap, "total": hp + ap,
                              "home_games": self.games[h], "away_games": self.games[a]})
