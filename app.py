@@ -56,6 +56,7 @@ def american_odds(p):
 
 # ---------- DAILY SCREEN ----------
 
+import cbb_model
 import daily
 import lineups
 
@@ -105,10 +106,18 @@ if st.session_state.get("show_daily"):
                 st.dataframe(
                     daily_view.loc[
                         daily_view["market"] == daily_market,
-                        ["flag", "pick", "gap", "model", "lineup", "book", "game", "start"]
+                        ["flag", "pick", "win_pct", "gap", "model", "lineup", "book",
+                         "game", "start"]
                     ],
-                    use_container_width=True, hide_index=True
+                    use_container_width=True, hide_index=True,
+                    column_config={"win_pct": "est. win %"}
                 )
+            st.caption(
+                "Est. win % counts only the part of the gap that has held up "
+                "against closing lines: a quarter for spreads, a tenth for "
+                f"totals. You need {cbb_model.BREAK_EVEN:.1%} to break even at "
+                "-110, which takes a spread gap of about 3 points."
+            )
             st.subheader("Injury Check")
             daily_flagged = daily_view[
                 (daily_view["market"] == "spread")
@@ -1308,8 +1317,6 @@ else:
 
 # ---------- WALK-FORWARD MODEL ----------
 
-import cbb_model
-
 st.divider()
 st.header("11B. Walk-Forward Model (backtested)")
 
@@ -1429,8 +1436,8 @@ if st.session_state.get("use_walk_forward"):
         st.warning(
             "In backtests this model has not shown a reliable edge over the "
             "spread. A large gap to the market more often means missing news "
-            "than a good bet, and the EV figures below assume the model is "
-            "right."
+            "than a good bet. Sections 12 and 13 count only the share of a "
+            "gap that has held up in testing."
         )
 
 # ---------- SPREAD AND TOTALS MARKET PRICER ----------
@@ -1508,9 +1515,17 @@ else:
         key="spread_market_sd"
     )
 
+    spread_trust = st.slider(
+        "Share of the gap to trust (spread)",
+        0.0, 1.0, cbb_model.SPREAD_TRUST, 0.05,
+        help="The market is usually closer than the model. In testing, about "
+             "a quarter of the gap held up against closing lines. 1.0 takes "
+             "the model at face value."
+    )
+
     home_cover = 1 - market_cdf(
         -home_line,
-        mu,
+        -home_line + spread_trust * (mu + home_line),
         margin_sd_market
     )
 
@@ -1563,9 +1578,15 @@ else:
         key="market_total_sd"
     )
 
+    total_trust = st.slider(
+        "Share of the gap to trust (total)",
+        0.0, 1.0, cbb_model.TOTAL_TRUST, 0.05,
+        help="In testing, almost none of the gap held up against closing totals."
+    )
+
     over_probability = 1 - market_cdf(
         total_line,
-        projected_total,
+        total_line + total_trust * (projected_total - total_line),
         total_sd_market
     )
 
@@ -1932,7 +1953,8 @@ else:
 
             model_home_cover = 1 - desk_cdf(
                 -q["home_spread"],
-                market["margin"],
+                -q["home_spread"] + cbb_model.SPREAD_TRUST
+                * (market["margin"] + q["home_spread"]),
                 margin_sd
             )
 
@@ -1954,7 +1976,8 @@ else:
 
             model_over = 1 - desk_cdf(
                 q["total"],
-                market["total"],
+                q["total"] + cbb_model.TOTAL_TRUST
+                * (market["total"] - q["total"]),
                 total_sd
             )
 

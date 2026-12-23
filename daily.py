@@ -118,6 +118,10 @@ def board(games, lines, ratings, sched, now, players=None):
                 best = min if side == "over" else max
             book = best(books, key=books.get)
             line = books[book]
+            trust, sd = ((cbb_model.SPREAD_TRUST, cbb_model.MARGIN_SD) if market == "spread"
+                         else (cbb_model.TOTAL_TRUST, cbb_model.TOTAL_SD))
+            edge = line - model if side in ("home", "under") else model - line
+            win = cbb_model.win_probability(edge, trust, sd)
             check, fragile = "", False
             if market == "spread" and players is not None:
                 check, fragile = injury_check(players, h, a, {h: g["homeTeam"], a: g["awayTeam"]},
@@ -129,8 +133,8 @@ def board(games, lines, ratings, sched, now, players=None):
                          "line": line, "book": book, "model": round(model, 1),
                          "gap": round(abs(model - mid), 1),
                          "lineup": round(-lineup, 1) if market == "spread" else 0.0,
-                         "check": check, "fragile": fragile})
-    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup", "check", "fragile"])
+                         "win_pct": round(100 * win, 1), "check": check, "fragile": fragile})
+    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup", "win_pct", "check", "fragile"])
     return b.sort_values(["market", "gap"], ascending=[True, False], ignore_index=True)
 
 

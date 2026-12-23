@@ -58,3 +58,10 @@ def test_swapped_neutral_game_stays_on_the_right_team(monkeypatch):
 def test_key_paste_mistakes_are_cleaned():
     for key in ("abc123", "abc123\n", " abc123 ", '"abc123"', "Bearer abc123\n", "abc\n123"):
         assert daily.clean_key(key) == "abc123"
+
+
+def test_win_estimate_is_shrunk_toward_the_line():
+    from cbb_model import MARGIN_SD, SPREAD_TRUST, win_probability
+    assert win_probability(0, SPREAD_TRUST, MARGIN_SD) == 0.5
+    assert 0.52 < win_probability(3, SPREAD_TRUST, MARGIN_SD) < 0.53
+    assert win_probability(-3, SPREAD_TRUST, MARGIN_SD) < 0.5
