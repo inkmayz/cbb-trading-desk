@@ -56,9 +56,26 @@ def american_odds(p):
 
 # ---------- DAILY SCREEN ----------
 
+import hashlib
+import importlib
+from pathlib import Path
+
 import cbb_model
 import daily
 import lineups
+
+# After a merge, Streamlit can run the new app.py with the old modules or saved
+# tables still in memory. Reload both whenever the files have changed.
+code_version = hashlib.sha256(b"".join(
+    Path(module.__file__).read_bytes() for module in (cbb_model, lineups, daily)
+)).hexdigest()
+
+if getattr(daily, "code_version", None) != code_version:
+    for module in (cbb_model, lineups, daily):  # daily uses the other two
+        importlib.reload(module)
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    daily.code_version = code_version
 
 st.header("📋 Daily Screen")
 
