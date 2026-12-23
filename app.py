@@ -118,7 +118,7 @@ away_defense = st.number_input(
 )
 
 league_average = st.number_input(
-    "League average efficiency (scoring baseline)",
+    "D1 average efficiency",
     value=107.0
 )
 
@@ -127,12 +127,12 @@ if st.button("GENERATE INDEPENDENT MARKET", type="primary"):
     adjustment = 0 if neutral else home_advantage
 
     projected_home = (
-        pace * (home_offense + away_defense - league_average) / 100
+        pace * (home_offense * away_defense / league_average) / 100
         + adjustment / 2
     )
 
     projected_away = (
-        pace * (away_offense + home_defense - league_average) / 100
+        pace * (away_offense * home_defense / league_average) / 100
         - adjustment / 2
     )
 
@@ -644,34 +644,87 @@ if st.button("GENERATE ADVANCED RATINGS"):
         st.error(
             f"Advanced ratings error: {error}"
         )
-# ---------- INDEPENDENT SPORTSBOOK PRICING ENGINE ----------
+# ---------- INDEPENDENT SCORE PREDICTION SIMULATOR ----------
 
 import math
+import random
 
 st.divider()
-st.header("11. Independent Market Maker")
+st.header("11. Independent Score Prediction Simulator")
 
 st.caption(
-    "Proprietary research prices derived from adjusted "
-    "team efficiency ratings."
+    "Predicts the game first, compares to the market second. "
+    "Primary output: adjusted efficiency x projected possessions. "
+    "Historical scoring margin is a validation check only, and the "
+    "sportsbook line never feeds the projection."
 )
+
+
+def sim_cdf(x, mean, sd):
+    return 0.5 * (1 + math.erf((x - mean) / (sd * math.sqrt(2))))
+
+
+def sim_american(p):
+    p = max(0.0001, min(0.9999, p))
+    if p >= 0.5:
+        return round(-100 * p / (1 - p))
+    return round(100 * (1 - p) / p)
+
+
+def expected_points(team_adj_o, opp_adj_d, d1_avg, poss):
+    """Expected points = (AdjO x opponent AdjD / D1 avg) x possessions / 100."""
+    expected_eff = team_adj_o * opp_adj_d / d1_avg
+    return expected_eff * poss / 100, expected_eff
+
+
+def monte_carlo(home_mu, away_mu, msd, tsd, poss, n, seed=7):
+    """Simulate final scores. Home/away points are drawn as a correlated
+    pair so that the margin SD equals msd and the total SD equals tsd.
+    Regulation ties go to overtime (5-minute periods)."""
+    rng = random.Random(seed)
+    var_team = max(1.0, (msd ** 2 + tsd ** 2) / 4)
+    cov = (tsd ** 2 - msd ** 2) / 4
+    rho = max(-0.99, min(0.99, cov / var_team))
+    sd = math.sqrt(var_team)
+    ot_poss = poss * 5 / 40
+    h_rate = home_mu / poss
+    a_rate = away_mu / poss
+    margins, totals, home_wins = [], [], 0
+    for _ in range(n):
+        z1 = rng.gauss(0, 1)
+        z2 = rho * z1 + math.sqrt(1 - rho ** 2) * rng.gauss(0, 1)
+        h = round(home_mu + sd * z1)
+        a = round(away_mu + sd * z2)
+        periods = 0
+        while h == a and periods < 4:
+            h += max(0, round(rng.gauss(h_rate * ot_poss, 3)))
+            a += max(0, round(rng.gauss(a_rate * ot_poss, 3)))
+            periods += 1
+        if h == a:
+            h += 1 if rng.random() < 0.5 else 0
+            a += 0 if h > a else 1
+        margins.append(h - a)
+        totals.append(h + a)
+        home_wins += h > a
+    return margins, totals, home_wins / n
+
+
+def pct(values, q):
+    s = sorted(values)
+    return s[min(len(s) - 1, max(0, int(q * len(s))))]
+
 
 if "advanced_ratings" not in st.session_state:
 
     st.warning(
-        "First generate your advanced team ratings "
-        "in Section 10."
+        "First generate your advanced team ratings in Section 10."
     )
 
 else:
 
     price_df = st.session_state["advanced_ratings"].copy()
 
-    required_columns = [
-        "team",
-        "offensiveRating",
-        "defensiveRating"
-    ]
+    required_columns = ["team", "offensiveRating", "defensiveRating"]
 
     if not all(c in price_df.columns for c in required_columns):
 
@@ -682,226 +735,441 @@ else:
 
     else:
 
-        price_df = price_df.dropna(
-            subset=required_columns
+        price_df = price_df.dropna(subset=required_columns)
+        price_df["offensiveRating"] = price_df["offensiveRating"].astype(float)
+        price_df["defensiveRating"] = price_df["defensiveRating"].astype(float)
+
+        pace_col = next(
+            (c for c in ["pace", "tempo", "adjustedTempo", "possessions"]
+             if c in price_df.columns),
+            None
         )
 
-        team_list = sorted(
-            price_df["team"].astype(str).unique()
-        )
+        team_list = sorted(price_df["team"].astype(str).unique())
 
-        st.subheader("Matchup Builder")
+        st.subheader("Matchup")
 
         c1, c2 = st.columns(2)
 
         with c1:
-            home_team = st.selectbox(
-                "Home Team",
-                team_list,
-                key="market_home"
+            home_team = st.selectbox("Home Team", team_list, key="market_home")
+
+        with c2:
+            away_team = st.selectbox(
+                "Away Team",
+                [t for t in team_list if t != home_team],
+                key="market_away"
+            )
+
+        def team_row(name):
+            return price_df[price_df["team"].astype(str) == name].iloc[0]
+
+        h_row, a_row = team_row(home_team), team_row(away_team)
+
+        d1_avg = float(price_df["offensiveRating"].mean())
+
+        # ----- Projected possessions (calculated independently) -----
+        auto_poss = None
+        if pace_col:
+            paces = pd.to_numeric(price_df[pace_col], errors="coerce")
+            avg_pace = float(paces.mean())
+            hp_, ap_ = (pd.to_numeric(pd.Series([h_row[pace_col], a_row[pace_col]]),
+                                      errors="coerce").tolist())
+            if avg_pace and not (pd.isna(hp_) or pd.isna(ap_)):
+                auto_poss = hp_ * ap_ / avg_pace
+
+        st.subheader("Model Inputs")
+
+        c1, c2, c3, c4 = st.columns(4)
+
+        with c1:
+            possessions = st.number_input(
+                "Projected possessions",
+                50.0, 90.0,
+                float(round(auto_poss, 1)) if auto_poss else 68.0,
+                0.5,
+                help=("Pre-filled from both teams' tempo "
+                      "(home pace x away pace / D1 pace)."
+                      if auto_poss else
+                      "No tempo field in the ratings feed; enter "
+                      "possessions from your own pace model.")
             )
 
         with c2:
-            away_options = [
-                t for t in team_list
-                if t != home_team
-            ]
+            home_court = st.number_input(
+                "Home-court advantage (points)",
+                0.0, 8.0, 2.5, 0.5,
+                help="Applied separately. Adjusted efficiencies are "
+                     "neutral-site, so HCA is not already in the ratings."
+            )
 
-            away_team = st.selectbox(
-                "Away Team",
-                away_options,
-                key="market_away"
+        with c3:
+            margin_sd = st.number_input(
+                "Margin standard deviation", 5.0, 20.0, 11.5, 0.5
+            )
+
+        with c4:
+            total_sd = st.number_input(
+                "Total standard deviation", 5.0, 25.0, 16.0, 0.5
             )
 
         c1, c2, c3 = st.columns(3)
 
         with c1:
-            possessions = st.number_input(
-                "Projected possessions",
-                50.0, 90.0, 68.0, 0.5
-            )
+            neutral_court = st.checkbox("Neutral court", key="market_neutral_court")
 
         with c2:
-            home_court = st.number_input(
-                "Home court advantage (points)",
-                0.0, 8.0, 2.5, 0.5
+            baseline_adj = st.number_input(
+                "Scoring baseline adjustment (pts per 100 poss)",
+                -5.0, 5.0, -0.9, 0.1,
+                help="Average-vs-average matchups have scored ~0.9 per 100 "
+                     "below the ratings' D1 mean this season."
             )
 
         with c3:
-            margin_sd = st.number_input(
-                "Margin standard deviation",
-                5.0, 20.0, 11.0, 0.5
+            n_sims = st.select_slider(
+                "Monte Carlo simulations",
+                [1000, 5000, 10000, 25000, 50000],
+                value=10000
             )
 
-        total_sd = st.number_input(
-            "Total standard deviation",
-            5.0, 25.0, 16.0, 0.5
+        form_weight = st.slider(
+            "Recent-form weight (regression toward season level)",
+            0.0, 0.5, 0.15, 0.05,
+            help="Share of each team's last-5 vs season margin gap that is "
+                 "added. 0.15 = regress 85% back to the season level. "
+                 "Needs game results imported in Section 8."
         )
 
-        neutral_court = st.checkbox(
-            "Neutral court",
-            key="market_neutral_court"
-        )
+        st.subheader("Market (comparison only, never used in the projection)")
 
-        baseline_adj = st.number_input(
-            "Scoring baseline adjustment (pts per 100 poss)",
-            -5.0, 5.0, -0.9, 0.1,
-            help="Average-vs-average matchups score ~0.9 per 100 "
-                 "below the ratings' league mean; this keeps totals "
-                 "from running high."
-        )
+        c1, c2 = st.columns(2)
 
-        def get_team_rating(name):
-
-            row = price_df[
-                price_df["team"].astype(str) == name
-            ].iloc[0]
-
-            return (
-                float(row["offensiveRating"]),
-                float(row["defensiveRating"])
+        with c1:
+            market_spread = st.number_input(
+                "Sportsbook home spread (e.g. -6.5)",
+                -60.0, 60.0, 0.0, 0.5, key="sim_mkt_spread"
             )
 
-        def cdf(x, mean, sd):
-
-            return 0.5 * (
-                1 + math.erf(
-                    (x - mean) / (sd * math.sqrt(2))
-                )
+        with c2:
+            market_total = st.number_input(
+                "Sportsbook total", 0.0, 260.0, 0.0, 0.5, key="sim_mkt_total"
             )
 
-        def american_price(probability):
+        # ----- Historical / results data (validation only) -----
+        games_df = st.session_state.get("cbb_games")
 
-            p = max(0.0001, min(0.9999, probability))
-
-            if p >= 0.5:
-                return round(-100 * p / (1-p))
-
-            return round(100 * (1-p) / p)
-
-        if st.button(
-            "PRICE MATCHUP",
-            type="primary"
-        ):
-
-            home_off, home_def = get_team_rating(
-                home_team
+        def team_results(name):
+            if games_df is None or games_df.empty:
+                return None
+            g = games_df.dropna(
+                subset=["homeTeam", "awayTeam", "homePoints", "awayPoints"]
             )
-
-            away_off, away_def = get_team_rating(
-                away_team
+            g = g[(g["homeTeam"] == name) | (g["awayTeam"] == name)].copy()
+            if g.empty:
+                return None
+            date_col = next(
+                (c for c in ["startDate", "startTime", "date"] if c in g.columns),
+                None
             )
+            if date_col:
+                g = g.sort_values(date_col)
+            m = [
+                (float(r["homePoints"]) - float(r["awayPoints"]))
+                * (1 if r["homeTeam"] == name else -1)
+                for _, r in g.iterrows()
+            ]
+            mean = sum(m) / len(m)
+            sd = (sum((x - mean) ** 2 for x in m) / max(1, len(m) - 1)) ** 0.5
+            last5 = m[-5:]
+            return {
+                "games": len(m),
+                "avg_margin": mean,
+                "margin_sd": sd,
+                "last5": sum(last5) / len(last5),
+            }
 
-            hca = 0 if neutral_court else home_court
+        if st.button("RUN SIMULATOR", type="primary"):
 
-            # League-average efficiency: offense + opponent defense must be
-            # measured against the average, not averaged together (averaging
-            # halves every matchup edge and shrinks favorites).
-            league_avg = float(
-                price_df["offensiveRating"].astype(float).mean()
-            ) - baseline_adj
+            hca = 0.0 if neutral_court else home_court
 
-            home_points = (
-                possessions *
-                (home_off + away_def - league_avg) / 100
-                + hca / 2
+            # ===== A. Efficiency-based projection (primary) =====
+            h_pts, h_eff = expected_points(
+                float(h_row["offensiveRating"]),
+                float(a_row["defensiveRating"]),
+                d1_avg, possessions
             )
-
-            away_points = (
-                possessions *
-                (away_off + home_def - league_avg) / 100
-                - hca / 2
+            a_pts, a_eff = expected_points(
+                float(a_row["offensiveRating"]),
+                float(h_row["defensiveRating"]),
+                d1_avg, possessions
             )
+            base_shift = baseline_adj * possessions / 100
+            h_pts += base_shift + hca / 2
+            a_pts += base_shift - hca / 2
 
-            projected_margin = (
-                home_points - away_points
+            # ----- Recent form (regressed), shown separately -----
+            h_res, a_res = team_results(home_team), team_results(away_team)
+            form_adj = 0.0
+            if h_res and a_res and form_weight > 0:
+                h_form = form_weight * (h_res["last5"] - h_res["avg_margin"])
+                a_form = form_weight * (a_res["last5"] - a_res["avg_margin"])
+                form_adj = max(-3.0, min(3.0, h_form - a_form))
+            h_pts += form_adj / 2
+            a_pts -= form_adj / 2
+
+            eff_margin = h_pts - a_pts
+            eff_total = h_pts + a_pts
+
+            # ===== B. Historical / results-based reference =====
+            ref_margin = None
+            if "rating" in price_df.columns:
+                hs, as_ = h_row.get("rating"), a_row.get("rating")
+                if pd.notna(hs) and pd.notna(as_):
+                    ref_margin = float(hs) - float(as_) + hca
+
+            # ===== Monte Carlo =====
+            margins, totals, p_home = monte_carlo(
+                h_pts, a_pts, margin_sd, total_sd, possessions, int(n_sims)
             )
-
-            projected_total = (
-                home_points + away_points
-            )
-
-            home_win = 1 - cdf(
-                0, projected_margin, margin_sd
-            )
-
-            away_win = 1 - home_win
 
             st.session_state["last_market"] = {
                 "home": home_team,
                 "away": away_team,
-                "home_points": home_points,
-                "away_points": away_points,
-                "margin": projected_margin,
-                "total": projected_total,
-                "home_win": home_win,
-                "away_win": away_win
+                "home_points": h_pts,
+                "away_points": a_pts,
+                "margin": eff_margin,
+                "total": eff_total,
+                "home_win": p_home,
+                "away_win": 1 - p_home,
+                "h_eff": h_eff, "a_eff": a_eff,
+                "form_adj": form_adj,
+                "ref_margin": ref_margin,
+                "h_res": h_res, "a_res": a_res,
+                "margins": margins, "totals": totals,
+                "possessions": possessions, "hca": hca,
+                "market_spread": market_spread,
+                "market_total": market_total,
+                "h_net": float(h_row["offensiveRating"]) - float(h_row["defensiveRating"]),
+                "a_net": float(a_row["offensiveRating"]) - float(a_row["defensiveRating"]),
             }
 
-        if "last_market" in st.session_state:
+        market = st.session_state.get("last_market")
 
-            market = st.session_state["last_market"]
+        if (
+            market and "margins" in market
+            and market["home"] == home_team
+            and market["away"] == away_team
+        ):
 
-            if (
-                market["home"] == home_team
-                and market["away"] == away_team
-            ):
+            st.divider()
+            st.subheader("Projected Score")
 
-                st.divider()
-                st.subheader("Independent Fair Market")
+            a, b, c, d = st.columns(4)
+            a.metric(home_team, f'{market["home_points"]:.1f}',
+                     f'{market["h_eff"]:.1f} pts/100')
+            b.metric(away_team, f'{market["away_points"]:.1f}',
+                     f'{market["a_eff"]:.1f} pts/100')
+            c.metric("Projected margin (home)", f'{market["margin"]:+.1f}')
+            d.metric("Projected total", f'{market["total"]:.1f}')
 
-                a, b, c = st.columns(3)
-
-                a.metric(
-                    "Home projection",
-                    f'{market["home_points"]:.1f}'
-                )
-
-                b.metric(
-                    "Away projection",
-                    f'{market["away_points"]:.1f}'
-                )
-
-                c.metric(
-                    "Projected total",
-                    f'{market["total"]:.1f}'
-                )
-
-                st.subheader("Moneyline")
-
-                a, b = st.columns(2)
-
-                a.metric(
-                    home_team,
-                    f'{american_price(market["home_win"]):+d}',
-                    f'{market["home_win"]:.1%} win probability'
-                )
-
-                b.metric(
-                    away_team,
-                    f'{american_price(market["away_win"]):+d}',
-                    f'{market["away_win"]:.1%} win probability'
-                )
-
-                st.subheader("Fair Spread")
-
-                st.metric(
-                    "Home fair spread",
-                    f'{-market["margin"]:+.1f}'
-                )
-
-                st.subheader("Fair Game Total")
-
-                st.metric(
-                    "Projected total",
-                    f'{market["total"]:.1f}'
-                )
-
+            if market["form_adj"]:
                 st.caption(
-                    "These are model estimates, not verified "
-                    "market prices. They exclude overtime "
-                    "and require calibration against historical games."
+                    f'Includes recent-form adjustment of '
+                    f'{market["form_adj"]:+.1f} (home), regressed.'
                 )
+
+            # ----- Three separate outputs -----
+            st.subheader("Three Projection Outputs")
+
+            ms = market["market_spread"]
+            rows = [
+                {"Output": "A. Efficiency-based fair spread (PRIMARY)",
+                 "Home spread": f'{-market["margin"]:+.1f}',
+                 "Role": "Model projection"},
+                {"Output": "B. Results-based reference spread (SRS)",
+                 "Home spread": (f'{-market["ref_margin"]:+.1f}'
+                                 if market["ref_margin"] is not None else "n/a"),
+                 "Role": "Validation only, never averaged in"},
+                {"Output": "C. Market spread",
+                 "Home spread": f'{ms:+.1f}' if ms else "not entered",
+                 "Role": "External benchmark only"},
+            ]
+            st.dataframe(pd.DataFrame(rows), use_container_width=True,
+                         hide_index=True)
+
+            # ----- Diagnostics: efficiency vs results -----
+            if market["ref_margin"] is not None:
+                gap = market["margin"] - market["ref_margin"]
+                st.subheader("Validation: Efficiency vs Historical Results")
+                st.write(
+                    f'Efficiency projects **{market["margin"]:+.1f}**, '
+                    f'results-based reference **{market["ref_margin"]:+.1f}**: '
+                    f'gap **{gap:+.1f}** points.'
+                )
+                notes = []
+                avg_poss = 68.0
+                pace_effect = (market["h_net"] - market["a_net"]) * (
+                    market["possessions"] - avg_poss) / 100
+                if abs(pace_effect) >= 1:
+                    notes.append(
+                        f"Pace: projected possessions ({market['possessions']:.1f}) "
+                        f"vs a typical game ({avg_poss:.0f}) moves the efficiency "
+                        f"margin by {pace_effect:+.1f}. SRS is per game at each "
+                        f"team's usual pace."
+                    )
+                hr, ar = market["h_res"], market["a_res"]
+                if hr and ar:
+                    raw = hr["avg_margin"] - ar["avg_margin"] + market["hca"]
+                    sched = market["ref_margin"] - raw
+                    if abs(sched) >= 2:
+                        notes.append(
+                            f"Schedule strength: raw average margins imply "
+                            f"{raw:+.1f}; opponent adjustment moves it {sched:+.1f}."
+                        )
+                    for nm, rr in ((market["home"], hr), (market["away"], ar)):
+                        if rr["margin_sd"] >= 15:
+                            notes.append(
+                                f"Scoring variance: {nm} margins swing a lot "
+                                f"(SD {rr['margin_sd']:.1f} over {rr['games']} games), "
+                                f"so its results-based rating is noisy."
+                            )
+                        if abs(rr["last5"] - rr["avg_margin"]) >= 8:
+                            notes.append(
+                                f"Form: {nm} last 5 average {rr['last5']:+.1f} "
+                                f"vs season {rr['avg_margin']:+.1f}."
+                            )
+                else:
+                    notes.append(
+                        "Import game results in Section 8 to diagnose "
+                        "schedule, variance and form."
+                    )
+                if abs(gap) < 2:
+                    st.success("Projections agree within 2 points.")
+                else:
+                    st.warning(
+                        "Projections differ by 2+ points. Investigate before "
+                        "trusting the number. Do not average the two."
+                    )
+                for n_ in notes:
+                    st.write("- " + n_)
+
+            # ----- Monte Carlo distribution -----
+            st.subheader(f'Monte Carlo ({len(market["margins"]):,} simulations)')
+
+            mg, tt = market["margins"], market["totals"]
+            a, b, c = st.columns(3)
+            a.metric(f'{market["home"]} win', f'{market["home_win"]:.1%}',
+                     f'{sim_american(market["home_win"]):+d}')
+            b.metric(f'{market["away"]} win', f'{market["away_win"]:.1%}',
+                     f'{sim_american(market["away_win"]):+d}')
+            c.metric("Median score",
+                     f'{market["home"][:12]} {pct(mg,0.5):+d} | total {pct(tt,0.5)}')
+
+            st.dataframe(pd.DataFrame({
+                "Percentile": ["10th", "25th", "50th", "75th", "90th"],
+                "Home margin": [pct(mg, q) for q in (.1, .25, .5, .75, .9)],
+                "Total": [pct(tt, q) for q in (.1, .25, .5, .75, .9)],
+            }), use_container_width=True, hide_index=True)
+
+            hist = pd.Series(mg).clip(-40, 40).value_counts().sort_index()
+            st.bar_chart(hist)
+
+            # ----- Market comparison (second) -----
+            if market["market_spread"] or market["market_total"]:
+                st.subheader("Compared to the Market")
+                n = len(mg)
+                if market["market_spread"]:
+                    line = market["market_spread"]
+                    cover = sum(1 for m in mg if m + line > 0) / n
+                    push = sum(1 for m in mg if m + line == 0) / n
+                    st.write(
+                        f"Home {line:+.1f}: model covers {cover:.1%} "
+                        f"(push {push:.1%}); away covers {1-cover-push:.1%}. "
+                        f"Model vs market: {(-market['margin']) - line:+.1f} points "
+                        f"on the home spread."
+                    )
+                if market["market_total"]:
+                    line = market["market_total"]
+                    over = sum(1 for t in tt if t > line) / n
+                    under = sum(1 for t in tt if t < line) / n
+                    st.write(
+                        f"Total {line:.1f}: Over {over:.1%}, Under {under:.1%}. "
+                        f"Model vs market: {market['total'] - line:+.1f}."
+                    )
+
+            # ----- Prediction log -----
+            if st.button("LOG THIS PREDICTION"):
+                log = st.session_state.setdefault("prediction_log", [])
+                log.append({
+                    "home": market["home"], "away": market["away"],
+                    "eff_spread": round(-market["margin"], 1),
+                    "ref_spread": (round(-market["ref_margin"], 1)
+                                   if market["ref_margin"] is not None else None),
+                    "market_spread": market["market_spread"] or None,
+                    "proj_total": round(market["total"], 1),
+                    "market_total": market["market_total"] or None,
+                    "home_win_prob": round(market["home_win"], 4),
+                    "final_home": None, "final_away": None,
+                    "closing_spread": None, "closing_total": None,
+                })
+                st.success(f'Logged ({len(log)} predictions this session).')
+
+        # ----- Tracking & calibration -----
+        st.subheader("Prediction Tracking & Calibration")
+
+        log = st.session_state.get("prediction_log", [])
+        if log:
+            st.download_button(
+                "DOWNLOAD PREDICTION LOG",
+                pd.DataFrame(log).to_csv(index=False),
+                file_name="prediction_log.csv",
+                mime="text/csv"
+            )
+
+        graded = st.file_uploader(
+            "Upload a prediction log with finals filled in "
+            "(final_home, final_away, closing_spread, closing_total)",
+            type="csv", key="graded_log"
+        )
+
+        if graded is not None:
+            g = pd.read_csv(graded).dropna(subset=["final_home", "final_away"])
+            if g.empty:
+                st.info("No graded rows yet.")
+            else:
+                g["margin"] = g["final_home"] - g["final_away"]
+                g["total"] = g["final_home"] + g["final_away"]
+                mae_m = (g["margin"] + g["eff_spread"]).abs().mean()
+                mae_t = (g["total"] - g["proj_total"]).abs().mean()
+                brier = ((g["home_win_prob"] - (g["margin"] > 0)) ** 2).mean()
+                a, b, c = st.columns(3)
+                a.metric("Margin error (MAE)", f"{mae_m:.2f}")
+                b.metric("Total error (MAE)", f"{mae_t:.2f}")
+                c.metric("Win-prob Brier score", f"{brier:.3f}")
+                if "closing_spread" in g and g["closing_spread"].notna().any():
+                    cs = g.dropna(subset=["closing_spread"])
+                    side = ((-cs["eff_spread"]) + cs["closing_spread"]).apply(
+                        lambda x: 1 if x > 0 else (-1 if x < 0 else 0))
+                    res = (cs["margin"] + cs["closing_spread"]).apply(
+                        lambda x: 1 if x > 0 else (-1 if x < 0 else 0))
+                    m = (side != 0) & (res != 0)
+                    w = int((side[m] == res[m]).sum())
+                    l = int(m.sum()) - w
+                    st.write(
+                        f"Against the closing spread: **{w}-{l}** "
+                        f"({(w / max(1, w + l)):.1%})."
+                    )
+                g["bucket"] = (g["home_win_prob"] * 10).clip(0, 9.99).astype(int) / 10
+                cal = g.groupby("bucket").agg(
+                    games=("margin", "size"),
+                    predicted=("home_win_prob", "mean"),
+                    actual=("margin", lambda s: (s > 0).mean())
+                ).reset_index(drop=True)
+                st.write("Calibration (predicted vs actual home win rate):")
+                st.dataframe(cal.round(3), use_container_width=True,
+                             hide_index=True)
+
 # ---------- SPREAD AND TOTALS MARKET PRICER ----------
 
 st.divider()
