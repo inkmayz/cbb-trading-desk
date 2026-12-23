@@ -1,7 +1,9 @@
-game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv,away_score,home_score,result
-373271,2026-12-24T00:00Z,SE Louisiana,Dayton,spread,SE Louisiana +17.5,away,-17.5,Bovada,-13.4,4.1,2026-12-23T09:56Z,,,,,
-376165,2026-12-24T01:00Z,Idaho,Arizona State,spread,Idaho +21.5,away,-21.5,Bovada,-18.2,3.3,2026-12-23T09:56Z,,,,,
-376166,2026-12-23T18:00Z,NJIT,Wagner,spread,Wagner -2.5,home,-2.5,Bovada,-4.9,2.4,2026-12-23T09:56Z,,,,,
-376169,2026-12-24T01:00Z,St. John's,Seton Hall,spread,Seton Hall +8.5,home,8.5,Bovada,6.1,2.4,2026-12-23T09:56Z,,,,,
-378286,2026-12-23T20:30Z,New Mexico,Boise State,spread,Boise State +2.5,home,2.5,Bovada,0.5,2.0,2026-12-23T09:56Z,,,,,
-376168,2026-12-23T20:00Z,Georgetown,UConn,total,Over 148.5,over,148.5,Bovada,150.9,2.4,2026-12-23T09:56Z,,,,,
+game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv,away_score,home_score,result,lineup
+373271,2026-12-24T00:00Z,SE Louisiana,Dayton,spread,SE Louisiana +17.5,away,-17.5,Bovada,-13.4,4.1,2026-12-23T09:56Z,,,,,,
+376165,2026-12-24T01:00Z,Idaho,Arizona State,spread,Idaho +21.5,away,-21.5,Bovada,-18.2,3.3,2026-12-23T09:56Z,,,,,,
+376166,2026-12-23T18:00Z,NJIT,Wagner,spread,Wagner -2.5,home,-2.5,Bovada,-4.9,2.4,2026-12-23T09:56Z,,,,,,
+376169,2026-12-24T01:00Z,St. John's,Seton Hall,spread,Seton Hall +8.5,home,8.5,Bovada,6.1,2.4,2026-12-23T09:56Z,,,,,,
+378286,2026-12-23T20:30Z,New Mexico,Boise State,spread,Boise State +2.5,home,2.5,Bovada,0.5,2.0,2026-12-23T09:56Z,,,,,,
+376168,2026-12-23T20:00Z,Georgetown,UConn,total,Over 148.5,over,148.5,Bovada,150.9,2.4,2026-12-23T09:56Z,,,,,,
+376170,2026-12-23T23:00Z,Marquette,Butler,spread,Marquette -8.0,away,8.0,Bovada,10.6,2.3,2026-12-23T14:19Z,,,,,,1.4
+376166,2026-12-23T18:00Z,NJIT,Wagner,total,Over 130.5,over,130.5,Bovada,133.5,3.0,2026-12-23T14:19Z,,,,,,0.0
