@@ -27,8 +27,17 @@ COLUMNS = ["game_id", "start", "away", "home", "market", "pick", "side", "line",
            "model", "gap", "logged_at", "close", "clv", "away_score", "home_score", "result"]
 
 
+def clean_key(key):
+    """Undo common paste mistakes: line breaks, spaces, quotes, a Bearer prefix."""
+    key = "".join(key.split()).strip("\"'")
+    key = key.removeprefix("Bearer")
+    if not key:
+        raise ValueError("CBBD_API_KEY is empty.")
+    return key
+
+
 def fetch(path, key, start, end):
-    r = requests.get(f"{API}/{path}", headers={"Authorization": f"Bearer {key}"}, timeout=60,
+    r = requests.get(f"{API}/{path}", headers={"Authorization": f"Bearer {clean_key(key)}"}, timeout=60,
                      params={"startDateRange": f"{start:%Y-%m-%dT%H:%M:%SZ}",
                              "endDateRange": f"{end:%Y-%m-%dT%H:%M:%SZ}"})
     r.raise_for_status()
