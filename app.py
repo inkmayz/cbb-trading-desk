@@ -20,7 +20,7 @@ season = st.sidebar.selectbox(
 
 home_advantage = st.sidebar.slider(
     "Home court advantage",
-    0.0, 6.0, 3.0, 0.5
+    0.0, 6.0, 2.5, 0.5
 )
 
 margin_sd = st.sidebar.slider(
@@ -30,7 +30,7 @@ margin_sd = st.sidebar.slider(
 
 total_sd = st.sidebar.slider(
     "Total volatility",
-    5.0, 25.0, 12.5
+    5.0, 25.0, 16.0
 )
 
 vig = st.sidebar.slider(
@@ -117,17 +117,22 @@ away_defense = st.number_input(
     value=105.0
 )
 
+league_average = st.number_input(
+    "League average efficiency (scoring baseline)",
+    value=107.0
+)
+
 if st.button("GENERATE INDEPENDENT MARKET", type="primary"):
 
     adjustment = 0 if neutral else home_advantage
 
     projected_home = (
-        pace * (home_offense + away_defense) / 200
+        pace * (home_offense + away_defense - league_average) / 100
         + adjustment / 2
     )
 
     projected_away = (
-        pace * (away_offense + home_defense) / 200
+        pace * (away_offense + home_defense - league_average) / 100
         - adjustment / 2
     )
 
@@ -719,7 +724,7 @@ else:
         with c2:
             home_court = st.number_input(
                 "Home court advantage (points)",
-                0.0, 8.0, 3.0, 0.5
+                0.0, 8.0, 2.5, 0.5
             )
 
         with c3:
@@ -730,12 +735,20 @@ else:
 
         total_sd = st.number_input(
             "Total standard deviation",
-            5.0, 25.0, 12.5, 0.5
+            5.0, 25.0, 16.0, 0.5
         )
 
         neutral_court = st.checkbox(
             "Neutral court",
             key="market_neutral_court"
+        )
+
+        baseline_adj = st.number_input(
+            "Scoring baseline adjustment (pts per 100 poss)",
+            -5.0, 5.0, -0.9, 0.1,
+            help="Average-vs-average matchups score ~0.9 per 100 "
+                 "below the ratings' league mean; this keeps totals "
+                 "from running high."
         )
 
         def get_team_rating(name):
@@ -786,7 +799,7 @@ else:
             # halves every matchup edge and shrinks favorites).
             league_avg = float(
                 price_df["offensiveRating"].astype(float).mean()
-            )
+            ) - baseline_adj
 
             home_points = (
                 possessions *
