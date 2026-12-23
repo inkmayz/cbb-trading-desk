@@ -198,6 +198,12 @@ def add_picks(log, b, now):
     return new if log.empty else pd.concat([log.astype(object), new], ignore_index=True)
 
 
+def outcome(market, side, line, home_score, away_score):
+    """Points by which a bet beat its line (negative: lost, zero: push)."""
+    value = home_score - away_score if market == "spread" else -(home_score + away_score)
+    return (value + line) * (1 if side in ("home", "under") else -1)
+
+
 def grade(log, games, lines):
     """Fill in closing line, closing line value and result for finished games."""
     log = log.astype(object).copy()
@@ -213,8 +219,7 @@ def grade(log, games, lines):
         close = books.get(r.book)
         if close is not None and abs(close - r.line) <= 12:
             log.at[i, "close"], log.at[i, "clv"] = close, (r.line - close) * good
-        value = hs - as_ if r.market == "spread" else -(hs + as_)
-        x = (value + r.line) * good
+        x = outcome(r.market, r.side, r.line, hs, as_)
         log.at[i, "home_score"], log.at[i, "away_score"] = hs, as_
         log.at[i, "result"] = "win" if x > 0 else "loss" if x < 0 else "push"
     return log
@@ -248,6 +253,55 @@ def current_board(key, now=None):
     ratings, _, sched = cbb_model.current()
     return board(fetch("games", key, now, end), fetch("lines", key, now, end),
                  ratings, sched, now, lineups.current()), ratings.day
+
+
+def score_board(games, lines, ratings, sched, start, players=None, opening=False):
+    """`board` for games already played, with the final score and result added."""
+    final = {g["id"]: g for g in games if g["status"] == "final"}
+    if opening:  # no opening moneylines to check these against
+        lines = [{**g, "lines": [{"provider": q["provider"], "spread": q.get("spreadOpen"),
+                                  "overUnder": q.get("overUnderOpen")} for q in g["lines"] or []]}
+                 for g in lines]
+    b = board([{**g, "status": "scheduled"} for g in final.values()], lines, ratings, sched,
+              start - pd.Timedelta(seconds=1), players)
+    b["away_score"] = [final[i]["awayPoints"] for i in b.game_id]
+    b["home_score"] = [final[i]["homePoints"] for i in b.game_id]
+    x = [outcome(r.market, r.side, r.line, r.home_score, r.away_score) for r in b.itertuples()]
+    b["result"] = ["win" if v > 0 else "loss" if v < 0 else "push" for v in x]
+    return b
+
+
+def past_summary(b):
+    """Record for a scored board: flagged picks, then every game."""
+    rows = []
+    for name, d in ((f"gap {MIN_GAP:.0f}+", b[b.gap >= MIN_GAP]), ("every game", b)):
+        for market in MARKETS:
+            q = d[d.market == market]
+            w, l = (q.result == "win").sum(), (q.result == "loss").sum()
+            rows.append({"picks": f"{market}s, {name}",
+                         "record": f"{w}-{l}-{len(q) - w - l}",
+                         "win %": round(100 * w / (w + l), 1) if w + l else np.nan,
+                         "est. win %": round(q.win_pct.mean(), 1),
+                         "units": round(w - 1.1 * l, 1)})
+    return pd.DataFrame(rows)
+
+
+def past_board(key, day):
+    """Every pick for one date, using only games before it (2 API calls).
+
+    Returns ({"Closing": board, "Opening": board}, model date, unfinished games).
+    """
+    # 3 AM to 3 AM Eastern keeps late West Coast and Hawaii games on their own date.
+    day = pd.Timestamp(day).normalize()
+    start, end = ((d + pd.Timedelta(hours=3)).tz_localize("America/New_York").tz_convert("UTC")
+                  for d in (day, day + pd.Timedelta(days=1)))
+    ratings, _, sched = cbb_model.current(before=day)
+    players = lineups.current(before=day)
+    games, lines = fetch("games", key, start, end), fetch("lines", key, start, end)
+    boards = {name: score_board(games, lines, ratings, sched, start, players, name == "Opening")
+              for name in ("Closing", "Opening")}
+    waiting = sum(g["status"] in ("scheduled", "in_progress") for g in games)
+    return boards, ratings.day, waiting
 
 
 def main():

@@ -189,8 +189,15 @@ class Ratings:
                           for t, i in self.ix.items()}}
 
 
-def current(folder=None):
-    """Load the season in priors.json. Returns (ratings, team table, schedule)."""
+def current_season():
+    return int(json.loads(PRIORS_FILE.read_text())["season"])
+
+
+def current(folder=None, before=None):
+    """Load the season in priors.json. Returns (ratings, team table, schedule).
+
+    With `before`, only games on earlier dates are used.
+    """
     saved = json.loads(PRIORS_FILE.read_text())
     games, sched = load_season(saved["season"], folder)
     teams = pd.concat([games[["team_id_h", "team_location_h"]].set_axis(["id", "team"], axis=1),
@@ -198,6 +205,8 @@ def current(folder=None):
                       ).drop_duplicates("id")
     start = {**saved["start"], "teams": {int(t): v for t, v in saved["start"]["teams"].items()}}
     start["teams"] = {int(t): start["teams"].get(int(t), [-8.0, 0.0, 0.0]) for t in teams.id}
+    if before is not None:
+        games = games[games.date < pd.Timestamp(before)]
     r = Ratings(start).add(games)
     n = r.n
     i = teams.id.map(r.ix).values

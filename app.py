@@ -218,6 +218,86 @@ else:
             use_container_width=True, hide_index=True
         )
 
+# ---------- PAST RESULTS ----------
+
+st.header("🗓️ Past Results")
+st.write("Pick a date to see how the model's picks would have done.")
+
+
+@st.cache_data(ttl=1800, max_entries=20, show_spinner="Rating teams as of that morning...")
+def load_past_board(api_key, day):
+    return daily.past_board(api_key, day)
+
+
+past_today = pd.Timestamp.now("America/New_York").date()
+past_first = pd.Timestamp(cbb_model.current_season() - 1, 11, 1).date()
+past_day = st.date_input(
+    "Date", value=max(past_first, past_today - pd.Timedelta(days=1)),
+    min_value=past_first, max_value=max(past_first, past_today), key="past_day"
+)
+
+if st.button("SHOW RESULTS"):
+    st.session_state["past_shown"] = past_day
+
+if st.session_state.get("past_shown") == past_day:
+
+    past_boards = None
+    if "CBBD_API_KEY" not in st.secrets:
+        st.error("CBBD_API_KEY is missing from Streamlit Secrets.")
+    else:
+        try:
+            past_boards, past_through, past_waiting = load_past_board(
+                st.secrets["CBBD_API_KEY"], past_day)
+        except Exception as error:
+            st.error(f"Could not load results: {error}")
+
+    if past_boards is not None:
+
+        past_lines = st.radio(
+            "Graded against", ["Closing", "Opening"], horizontal=True,
+            format_func=lambda name: f"{name} lines", key="past_lines"
+        )
+        past_board = past_boards[past_lines]
+        st.caption(
+            (f"Uses games through {past_through:%B %d, %Y}, nothing later."
+             if past_through is not None else "No earlier games: preseason ratings only.")
+            + (f" {past_waiting} games not final yet." if past_waiting else "")
+        )
+
+        if past_board.empty:
+            st.info("No finished games with usable lines on this date.")
+        else:
+            past_board = past_board.assign(
+                game=past_board["away"] + " @ " + past_board["home"],
+                score=past_board["away_score"].astype(int).astype(str) + "-"
+                + past_board["home_score"].astype(int).astype(str),
+                mark=past_board["result"].map({"win": "✅", "loss": "❌", "push": "➖"})
+            )
+            past_flagged = past_board[past_board["gap"] >= daily.MIN_GAP]
+            st.dataframe(
+                daily.past_summary(past_board),
+                use_container_width=True, hide_index=True
+            )
+            past_all = st.checkbox(
+                f"Show every game, not just gaps of {daily.MIN_GAP:.0f}+", key="past_all")
+            for past_market, past_title in (("spread", "Spreads"), ("total", "Totals")):
+                st.write(f"**{past_title}**")
+                past_table = past_board if past_all else past_flagged
+                st.dataframe(
+                    past_table.loc[
+                        past_table["market"] == past_market,
+                        ["mark", "pick", "win_pct", "score", "gap", "model", "book", "game"]
+                    ],
+                    use_container_width=True, hide_index=True,
+                    column_config={"mark": "result", "win_pct": "est. win %",
+                                   "score": "score (away-home)"}
+                )
+            st.caption(
+                "Each pick takes the best line among the books listed. One day is "
+                "mostly luck: judge the model on hundreds of picks. Units "
+                "assume -110. Looking up a date uses 2 of your 1,000 monthly API calls."
+            )
+
 st.divider()
 
 st.header("1. Matchup Builder")
