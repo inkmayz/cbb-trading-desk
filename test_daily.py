@@ -53,3 +53,8 @@ def test_swapped_neutral_game_stays_on_the_right_team(monkeypatch):
     lines = [{"gameId": 5, "lines": [{"provider": "A", "spread": -1.5}]}]
     b = daily.board([game], lines, cbb_model.Ratings(start), sched, NOW)
     assert b.pick[0] == "Strong -1.5" and b.model[0] < -10
+
+
+def test_key_paste_mistakes_are_cleaned():
+    for key in ("abc123", "abc123\n", " abc123 ", '"abc123"', "Bearer abc123\n", "abc\n123"):
+        assert daily.clean_key(key) == "abc123"
