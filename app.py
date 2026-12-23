@@ -1351,19 +1351,20 @@ if st.session_state.get("use_walk_forward"):
         for wf_col, wf_team in zip(st.columns(2), (wf_home, wf_away)):
             wf_roster = wf_players[wf_players["team_id"] == wf_ids[wf_team]]
             wf_label = {
-                r.athlete_id: f"{r.player} ({r.mpg:.0f} min)"
+                f"{r.player} ({r.mpg:.0f} min)": r.athlete_id
                 for r in wf_roster.itertuples()
             }
-            wf_default = list(
+            wf_missed = set(
                 wf_roster.loc[~wf_roster["played_last"], "athlete_id"]
             )
+            wf_default = [k for k, v in wf_label.items() if v in wf_missed]
             wf_pick = wf_col.multiselect(
                 f"Out for {wf_team}", list(wf_label), default=wf_default,
-                format_func=wf_label.get, key=f"wf_out_{wf_ids[wf_team]}",
+                key=f"wf_out_{wf_ids[wf_team]}",
                 help="Regulars (20+ minutes a game). Starts with anyone who "
                      "missed the last game."
             )
-            wf_out[wf_team] = wf_pick
+            wf_out[wf_team] = [wf_label[k] for k in wf_pick]
             wf_edited |= set(wf_pick) != set(wf_default)
 
         wf_shift = lineups.margin_change(
