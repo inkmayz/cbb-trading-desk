@@ -14,6 +14,7 @@ import pandas as pd
 import requests
 
 import cbb_model
+import lineups
 
 API = "https://api.collegebasketballdata.com"
 LOG = Path(__file__).with_name("picks.csv")
@@ -24,7 +25,7 @@ MIN_GAP = 2.0
 MAX_BOOK_SPREAD = 3.0  # books further apart than this: treat the line as bad
 MARKETS = {"spread": ("spread", "margin"), "total": ("overUnder", "total")}
 COLUMNS = ["game_id", "start", "away", "home", "market", "pick", "side", "line", "book",
-           "model", "gap", "logged_at", "close", "clv", "away_score", "home_score", "result"]
+           "model", "gap", "logged_at", "close", "clv", "away_score", "home_score", "result", "lineup"]
 
 
 def clean_key(key):
@@ -64,8 +65,28 @@ def book_lines(game_lines, market):
     return out
 
 
-def board(games, lines, ratings, sched, now):
-    """One row per game and market for games that have not started."""
+def injury_check(players, home, away, names, side, mid, fair):
+    """What to look up before trusting a spread pick, and whether it matters.
+
+    `fair` is the model's home spread before any lineup change. The edge is in
+    points for the picked side; negative means the model would pick the other.
+    """
+    sign = 1 if side == "home" else -1
+    notes, fragile = [], False
+    for r, playing, out in lineups.questions(players, home, away):
+        edges = [sign * (mid - (fair - change)) for change in (playing, out)]
+        fragile |= min(edges) < MIN_GAP
+        notes.append(f"{r.player} ({names[r.team_id]}, missed last {r.missed}): "
+                     f"edge {edges[0]:+.1f} if playing, {edges[1]:+.1f} if out")
+    return "; ".join(notes), fragile
+
+
+def board(games, lines, ratings, sched, now, players=None):
+    """One row per game and market for games that have not started.
+
+    `lineup` is the change to the home spread for regulars out in the last game.
+    `check` lists players to look up; `fragile` marks edges that depend on them.
+    """
     quotes = {g["gameId"]: g["lines"] or [] for g in lines}
     espn = sched.drop_duplicates("game_id").set_index("game_id")
     rows = []
@@ -82,12 +103,13 @@ def board(games, lines, ratings, sched, now):
         if h not in ratings.ix or a not in ratings.ix:
             continue
         p = ratings.predict([h], [a], [bool(e.neutral_site) or h != int(e.home_id)]).iloc[0]
-        for market, (_, stat) in MARKETS.items():
+        lineup = lineups.margin_change(players, h, a) if players is not None else 0.0
+        for market in MARKETS:
             books = book_lines(quotes.get(g["id"], []), market)
             if not books:
                 continue
             mid = float(np.median(list(books.values())))
-            model = float(-p["margin"] if market == "spread" else p["total"])
+            model = float(-p["margin"] - lineup if market == "spread" else p["total"])
             if market == "spread":  # a bigger home number is better for home
                 side = "home" if model < mid else "away"
                 best = max if side == "home" else min
@@ -96,13 +118,19 @@ def board(games, lines, ratings, sched, now):
                 best = min if side == "over" else max
             book = best(books, key=books.get)
             line = books[book]
+            check, fragile = "", False
+            if market == "spread" and players is not None:
+                check, fragile = injury_check(players, h, a, {h: g["homeTeam"], a: g["awayTeam"]},
+                                              side, mid, float(-p["margin"]))
             label = {"home": f"{g['homeTeam']} {line:+.1f}", "away": f"{g['awayTeam']} {-line:+.1f}",
                      "over": f"Over {line:.1f}", "under": f"Under {line:.1f}"}[side]
             rows.append({"game_id": g["id"], "start": start, "away": g["awayTeam"],
                          "home": g["homeTeam"], "market": market, "pick": label, "side": side,
                          "line": line, "book": book, "model": round(model, 1),
-                         "gap": round(abs(model - mid), 1)})
-    b = pd.DataFrame(rows, columns=COLUMNS[:11])
+                         "gap": round(abs(model - mid), 1),
+                         "lineup": round(-lineup, 1) if market == "spread" else 0.0,
+                         "check": check, "fragile": fragile})
+    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup", "check", "fragile"])
     return b.sort_values(["market", "gap"], ascending=[True, False], ignore_index=True)
 
 
@@ -159,7 +187,7 @@ def summary(log):
 
 
 def read_log(path=LOG):
-    return pd.read_csv(path) if Path(path).exists() else pd.DataFrame(columns=COLUMNS)
+    return (pd.read_csv(path) if Path(path).exists() else pd.DataFrame()).reindex(columns=COLUMNS)
 
 
 def current_board(key, now=None):
@@ -167,7 +195,7 @@ def current_board(key, now=None):
     end = now + pd.Timedelta(days=2)
     ratings, _, sched = cbb_model.current()
     return board(fetch("games", key, now, end), fetch("lines", key, now, end),
-                 ratings, sched, now), ratings.day
+                 ratings, sched, now, lineups.current()), ratings.day
 
 
 def main():
@@ -180,7 +208,7 @@ def main():
     end = now + pd.Timedelta(days=2)
     games, lines = fetch("games", key, start, end), fetch("lines", key, start, end)
     ratings, _, sched = cbb_model.current()
-    b = board(games, lines, ratings, sched, now)
+    b = board(games, lines, ratings, sched, now, lineups.current())
     log = add_picks(grade(log, games, lines), b, now)
     log.to_csv(LOG, index=False)
     print(f"Model through {ratings.day:%Y-%m-%d}; {b.game_id.nunique()} games with lines; "

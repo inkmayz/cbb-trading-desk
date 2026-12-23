@@ -13,6 +13,7 @@ Sections 6-10 need `CBBD_API_KEY` in Streamlit secrets. Section 11B does not.
 | `cbb_model.py` | Walk-forward ratings and score projections |
 | `backtest.py` | Tests the model on past seasons, rebuilds `priors.json` |
 | `daily.py` | Daily screen: flags gaps to current lines, logs and grades paper bets |
+| `lineups.py` | Adjusts margins for missing regulars |
 | `picks.csv` | The paper-bet log, updated by the scheduled GitHub job |
 | `team_ids.json` | Matches the API's team ids to ESPN's |
 | `priors.json` | Preseason ratings for the current season |

@@ -57,6 +57,7 @@ def american_odds(p):
 # ---------- DAILY SCREEN ----------
 
 import daily
+import lineups
 
 st.header("📋 Daily Screen")
 
@@ -104,14 +105,43 @@ if st.session_state.get("show_daily"):
                 st.dataframe(
                     daily_view.loc[
                         daily_view["market"] == daily_market,
-                        ["flag", "pick", "gap", "model", "book", "game", "start"]
+                        ["flag", "pick", "gap", "model", "lineup", "book", "game", "start"]
                     ],
                     use_container_width=True, hide_index=True
                 )
+            st.subheader("Injury Check")
+            daily_flagged = daily_view[
+                (daily_view["market"] == "spread")
+                & (daily_view["gap"] >= daily.MIN_GAP)
+            ]
+            if daily_flagged.empty:
+                st.write("No flagged spreads to check.")
+            for daily_row in daily_flagged.itertuples():
+                if not daily_row.check:
+                    st.write(
+                        f"**{daily_row.pick}**: no regulars in doubt from recent "
+                        "games. Still check for new injuries."
+                    )
+                    continue
+                daily_mark = (
+                    "⚠️ depends on who plays" if daily_row.fragile
+                    else "holds either way"
+                )
+                st.write(f"**{daily_row.pick}**: {daily_mark}")
+                for daily_note in daily_row.check.split("; "):
+                    st.write(f"- {daily_note}")
+            st.caption(
+                "Edge is in points for the pick. Below "
+                f"{daily.MIN_GAP:.0f}, it no longer counts as a pick. Each player "
+                "is checked alone, and anyone out "
+                f"{lineups.LONG_ABSENCE}+ games in a row is assumed to stay out."
+            )
+
             st.caption(
                 "Model is the home spread or the total. ✅ marks a gap of "
-                f"{daily.MIN_GAP:.0f}+ points. For very large gaps, check injury "
-                "news first."
+                f"{daily.MIN_GAP:.0f}+ points. Lineup is the part of the model spread "
+                "that comes from regulars who missed their team's last game. It "
+                "cannot see tonight's news, so check injuries first."
             )
 
 st.subheader("Paper Bet Record")
@@ -1292,7 +1322,7 @@ st.caption(
 
 @st.cache_resource(ttl=3 * 3600, show_spinner="Rating every D1 team...")
 def load_walk_forward():
-    return cbb_model.current()
+    return (*cbb_model.current(), lineups.current())
 
 
 if st.button("LOAD WALK-FORWARD MODEL", type="primary"):
@@ -1301,7 +1331,7 @@ if st.button("LOAD WALK-FORWARD MODEL", type="primary"):
 if st.session_state.get("use_walk_forward"):
 
     try:
-        wf_ratings, wf_table, wf_schedule = load_walk_forward()
+        wf_ratings, wf_table, wf_schedule, wf_players = load_walk_forward()
     except Exception as error:
         st.error(f"Could not load game data: {error}")
         wf_table = None
@@ -1316,6 +1346,7 @@ if st.session_state.get("use_walk_forward"):
         }
 
         st.subheader("Upcoming Games")
+        st.caption("Before any adjustment for missing players.")
         wf_days = st.slider("Days ahead", 1, 14, 3, key="wf_days")
         wf_slate = cbb_model.upcoming(wf_ratings, wf_schedule, wf_days)
 
@@ -1341,7 +1372,36 @@ if st.session_state.get("use_walk_forward"):
 
         wf_p = wf_ratings.predict(
             [wf_ids[wf_home]], [wf_ids[wf_away]], [wf_neutral]
-        ).iloc[0]
+        ).iloc[0].copy()
+
+        # ----- Who's out: starts from each team's last game -----
+        wf_out, wf_edited = {}, False
+        for wf_col, wf_team in zip(st.columns(2), (wf_home, wf_away)):
+            wf_roster = wf_players[wf_players["team_id"] == wf_ids[wf_team]]
+            wf_label = {
+                f"{r.player} ({r.mpg:.0f} min)": r.athlete_id
+                for r in wf_roster.itertuples()
+            }
+            wf_missed = set(
+                wf_roster.loc[~wf_roster["played_last"], "athlete_id"]
+            )
+            wf_default = [k for k, v in wf_label.items() if v in wf_missed]
+            wf_pick = wf_col.multiselect(
+                f"Out for {wf_team}", list(wf_label), default=wf_default,
+                key=f"wf_out_{wf_ids[wf_team]}",
+                help="Regulars (20+ minutes a game). Starts with anyone who "
+                     "missed the last game."
+            )
+            wf_out[wf_team] = [wf_label[k] for k in wf_pick]
+            wf_edited |= set(wf_pick) != set(wf_default)
+
+        wf_shift = lineups.margin_change(
+            wf_players, wf_ids[wf_home], wf_ids[wf_away],
+            *((wf_out[wf_home], wf_out[wf_away]) if wf_edited else ())
+        )
+        wf_p["margin"] += wf_shift
+        wf_p["home_points"] += wf_shift / 2
+        wf_p["away_points"] -= wf_shift / 2
 
         a, b, c, d = st.columns(4)
         a.metric(wf_home, f"{wf_p['home_points']:.1f}")
@@ -1352,7 +1412,9 @@ if st.session_state.get("use_walk_forward"):
         st.caption(
             f"Two-thirds of games land within {cbb_model.MARGIN_SD:.0f} points "
             f"of the margin and {cbb_model.TOTAL_SD:.0f} of the total. "
-            "Injuries and lineup news are not included."
+            f"Missing players move the home margin {wf_shift:+.1f} here; the "
+            "total is not adjusted. Players already out a while are mostly "
+            "built into the ratings."
         )
 
         if st.button("USE IN SECTIONS 12-14", key="wf_use"):
