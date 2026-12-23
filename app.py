@@ -54,6 +54,88 @@ def american_odds(p):
     return round(100 * (1-p) / p)
 
 
+# ---------- DAILY SCREEN ----------
+
+import daily
+
+st.header("📋 Daily Screen")
+
+
+@st.cache_data(ttl=1800, show_spinner="Comparing the model to current lines...")
+def load_daily_board(api_key):
+    return daily.current_board(api_key)
+
+
+if st.button("LOAD TODAY'S LINES", type="primary"):
+    st.session_state["show_daily"] = True
+
+if st.session_state.get("show_daily"):
+
+    try:
+        daily_board, daily_through = load_daily_board(st.secrets["CBBD_API_KEY"])
+    except KeyError:
+        st.error("CBBD_API_KEY is missing from Streamlit Secrets.")
+        daily_board = None
+    except Exception as error:
+        st.error(f"Could not load lines: {error}")
+        daily_board = None
+
+    if daily_board is not None:
+
+        st.caption(
+            f"Model includes games through {daily_through:%B %d, %Y}. "
+            "Lines refresh every 30 minutes."
+        )
+
+        if daily_board.empty:
+            st.info("No upcoming games have lines yet. Check closer to tip-off.")
+        else:
+            daily_view = daily_board.assign(
+                start=daily_board["start"].dt.tz_convert("America/New_York")
+                .dt.strftime("%a %-I:%M %p ET"),
+                game=daily_board["away"] + " @ " + daily_board["home"],
+                flag=(daily_board["gap"] >= daily.MIN_GAP).map({True: "✅", False: ""})
+            )
+            for daily_market, daily_title in (
+                ("spread", "Spreads"),
+                ("total", "Totals (no proven value, track only)")
+            ):
+                st.subheader(daily_title)
+                st.dataframe(
+                    daily_view.loc[
+                        daily_view["market"] == daily_market,
+                        ["flag", "pick", "gap", "model", "book", "game", "start"]
+                    ],
+                    use_container_width=True, hide_index=True
+                )
+            st.caption(
+                "Model is the home spread or the total. ✅ marks a gap of "
+                f"{daily.MIN_GAP:.0f}+ points. For very large gaps, check injury "
+                "news first."
+            )
+
+st.subheader("Paper Bet Record")
+daily_log = daily.read_log()
+
+if daily_log.empty:
+    st.info("No picks logged yet. The scheduled GitHub job adds them.")
+else:
+    st.dataframe(daily.summary(daily_log).round(1),
+                 use_container_width=True, hide_index=True)
+    st.caption(
+        "Beating the closing line (CLV) is the early sign of an edge. "
+        "Expect a few hundred graded picks before the record means much. "
+        "Break-even at -110 is 52.4%."
+    )
+    with st.expander("All picks"):
+        st.dataframe(
+            daily_log[["start", "away", "home", "pick", "book", "model", "gap",
+                       "close", "clv", "result"]].iloc[::-1],
+            use_container_width=True, hide_index=True
+        )
+
+st.divider()
+
 st.header("1. Matchup Builder")
 
 teams = [
@@ -367,7 +449,10 @@ def fetch_cbb_games(season):
                 f"Hit the 3,000-game limit between {start} and {end}."
             )
 
-        games.update((game["id"], game) for game in batch)
+        # Unplayed games come back with a 0-0 score.
+        games.update(
+            (game["id"], game) for game in batch if game["status"] == "final"
+        )
 
     return list(games.values())
 
