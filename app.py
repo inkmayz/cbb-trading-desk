@@ -57,6 +57,7 @@ def american_odds(p):
 # ---------- DAILY SCREEN ----------
 
 import daily
+import lineups
 
 st.header("📋 Daily Screen")
 
@@ -108,6 +109,34 @@ if st.session_state.get("show_daily"):
                     ],
                     use_container_width=True, hide_index=True
                 )
+            st.subheader("Injury Check")
+            daily_flagged = daily_view[
+                (daily_view["market"] == "spread")
+                & (daily_view["gap"] >= daily.MIN_GAP)
+            ]
+            if daily_flagged.empty:
+                st.write("No flagged spreads to check.")
+            for daily_row in daily_flagged.itertuples():
+                if not daily_row.check:
+                    st.write(
+                        f"**{daily_row.pick}**: no regulars in doubt from recent "
+                        "games. Still check for new injuries."
+                    )
+                    continue
+                daily_mark = (
+                    "⚠️ depends on who plays" if daily_row.fragile
+                    else "holds either way"
+                )
+                st.write(f"**{daily_row.pick}**: {daily_mark}")
+                for daily_note in daily_row.check.split("; "):
+                    st.write(f"- {daily_note}")
+            st.caption(
+                "Edge is in points for the pick. Below "
+                f"{daily.MIN_GAP:.0f}, it no longer counts as a pick. Each player "
+                "is checked alone, and anyone out "
+                f"{lineups.LONG_ABSENCE}+ games in a row is assumed to stay out."
+            )
+
             st.caption(
                 "Model is the home spread or the total. ✅ marks a gap of "
                 f"{daily.MIN_GAP:.0f}+ points. Lineup is the part of the model spread "
@@ -1280,7 +1309,6 @@ else:
 # ---------- WALK-FORWARD MODEL ----------
 
 import cbb_model
-import lineups
 
 st.divider()
 st.header("11B. Walk-Forward Model (backtested)")

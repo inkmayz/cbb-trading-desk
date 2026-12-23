@@ -65,10 +65,27 @@ def book_lines(game_lines, market):
     return out
 
 
+def injury_check(players, home, away, names, side, mid, fair):
+    """What to look up before trusting a spread pick, and whether it matters.
+
+    `fair` is the model's home spread before any lineup change. The edge is in
+    points for the picked side; negative means the model would pick the other.
+    """
+    sign = 1 if side == "home" else -1
+    notes, fragile = [], False
+    for r, playing, out in lineups.questions(players, home, away):
+        edges = [sign * (mid - (fair - change)) for change in (playing, out)]
+        fragile |= min(edges) < MIN_GAP
+        notes.append(f"{r.player} ({names[r.team_id]}, missed last {r.missed}): "
+                     f"edge {edges[0]:+.1f} if playing, {edges[1]:+.1f} if out")
+    return "; ".join(notes), fragile
+
+
 def board(games, lines, ratings, sched, now, players=None):
     """One row per game and market for games that have not started.
 
     `lineup` is the change to the home spread for regulars out in the last game.
+    `check` lists players to look up; `fragile` marks edges that depend on them.
     """
     quotes = {g["gameId"]: g["lines"] or [] for g in lines}
     espn = sched.drop_duplicates("game_id").set_index("game_id")
@@ -101,14 +118,19 @@ def board(games, lines, ratings, sched, now, players=None):
                 best = min if side == "over" else max
             book = best(books, key=books.get)
             line = books[book]
+            check, fragile = "", False
+            if market == "spread" and players is not None:
+                check, fragile = injury_check(players, h, a, {h: g["homeTeam"], a: g["awayTeam"]},
+                                              side, mid, float(-p["margin"]))
             label = {"home": f"{g['homeTeam']} {line:+.1f}", "away": f"{g['awayTeam']} {-line:+.1f}",
                      "over": f"Over {line:.1f}", "under": f"Under {line:.1f}"}[side]
             rows.append({"game_id": g["id"], "start": start, "away": g["awayTeam"],
                          "home": g["homeTeam"], "market": market, "pick": label, "side": side,
                          "line": line, "book": book, "model": round(model, 1),
                          "gap": round(abs(model - mid), 1),
-                         "lineup": round(-lineup, 1) if market == "spread" else 0.0})
-    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup"])
+                         "lineup": round(-lineup, 1) if market == "spread" else 0.0,
+                         "check": check, "fragile": fragile})
+    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup", "check", "fragile"])
     return b.sort_values(["market", "gap"], ascending=[True, False], ignore_index=True)
 
 

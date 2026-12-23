@@ -1,5 +1,6 @@
 import pandas as pd
 
+import daily
 import lineups
 
 
@@ -26,3 +27,14 @@ def test_absences_move_the_margin_the_right_way():
     assert lineups.margin_change(t, 1, 2) < 0 < lineups.margin_change(t, 2, 1)
     star = lineups.margin_change(t, 1, 2, [], [22])
     assert star > lineups.margin_change(t, 1, 2, [], [122]) > lineups.margin_change(t, 1, 2, [], [])
+
+
+def test_injury_check_matches_the_lineup_that_plays():
+    t = lineups.regulars(box())
+    assert t.missed[t.athlete_id == 11].item() == 1
+    # Team 1's star is in doubt; betting on team 2 (away) needs that star out.
+    note, fragile = daily.injury_check(t, 1, 2, {1: "One", 2: "Two"}, "away", 0.0, 0.0)
+    (row, playing, out), = lineups.questions(t, 1, 2)
+    assert row.athlete_id == 11 and playing > out
+    assert note.startswith("11 (One, missed last 1)") and fragile
+    assert playing == lineups.margin_change(t, 1, 2, [], [])
