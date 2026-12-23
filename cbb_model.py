@@ -4,6 +4,7 @@ Every rating is solved only from games played before the prediction date.
 Data: ESPN box scores published by sportsdataverse on GitHub (no API key).
 """
 import json
+from math import erf, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +26,15 @@ THREE_POINT_LUCK = 0.5  # share of the 3P% gap vs. average treated as luck
 
 # Standard deviation of (actual - predicted) in walk-forward testing.
 MARGIN_SD, TOTAL_SD = 11.5, 17.0
+# Share of the gap between model and line that has held up against closing
+# lines (2017-18 onward). The rest is the market knowing something we do not.
+SPREAD_TRUST, TOTAL_TRUST = 0.25, 0.10
+BREAK_EVEN = 110 / 210  # at -110
+
+
+def win_probability(gap, trust, sd):
+    """Chance a bet wins when the model is `gap` points on its side of the line."""
+    return 0.5 * (1 + erf(trust * gap / (sd * sqrt(2))))
 
 
 def read(kind, season, folder=None, columns=None):

@@ -9,6 +9,8 @@ import json
 import os
 from pathlib import Path
 
+from statistics import NormalDist
+
 import numpy as np
 import pandas as pd
 import requests
@@ -23,6 +25,11 @@ TEAM_IDS = {int(k): v for k, v in
             json.loads(Path(__file__).with_name("team_ids.json").read_text()).items()}
 MIN_GAP = 2.0
 MAX_BOOK_SPREAD = 3.0  # books further apart than this: treat the line as bad
+# First-half share of the full-game margin, and spread of results around the
+# derived numbers, 2019-20 through 2024-25. Trust as in cbb_model.
+HALF_SHARE, HALF_SD, HALF_TRUST = 0.57, 9.05, 0.25
+TEAM_TOTAL_SD, TEAM_TOTAL_TRUST = 10.3, 0.10
+HALF_LEAN, TEAM_TOTAL_LEAN = 1.0, 2.0  # disagreements worth looking up
 MARKETS = {"spread": ("spread", "margin"), "total": ("overUnder", "total")}
 COLUMNS = ["game_id", "start", "away", "home", "market", "pick", "side", "line", "book",
            "model", "gap", "logged_at", "close", "clv", "away_score", "home_score", "result", "lineup"]
@@ -118,6 +125,10 @@ def board(games, lines, ratings, sched, now, players=None):
                 best = min if side == "over" else max
             book = best(books, key=books.get)
             line = books[book]
+            trust, sd = ((cbb_model.SPREAD_TRUST, cbb_model.MARGIN_SD) if market == "spread"
+                         else (cbb_model.TOTAL_TRUST, cbb_model.TOTAL_SD))
+            edge = line - model if side in ("home", "under") else model - line
+            win = cbb_model.win_probability(edge, trust, sd)
             check, fragile = "", False
             if market == "spread" and players is not None:
                 check, fragile = injury_check(players, h, a, {h: g["homeTeam"], a: g["awayTeam"]},
@@ -129,9 +140,50 @@ def board(games, lines, ratings, sched, now, players=None):
                          "line": line, "book": book, "model": round(model, 1),
                          "gap": round(abs(model - mid), 1),
                          "lineup": round(-lineup, 1) if market == "spread" else 0.0,
-                         "check": check, "fragile": fragile})
-    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup", "check", "fragile"])
+                         "market_line": mid, "win_pct": round(100 * win, 1), "check": check, "fragile": fragile})
+    b = pd.DataFrame(rows, columns=COLUMNS[:11] + ["lineup", "market_line", "win_pct", "check", "fragile"])
     return b.sort_values(["market", "gap"], ascending=[True, False], ignore_index=True)
+
+
+def half_and_team_totals(b, odds=-110):
+    """First-half spread and team-total numbers worth taking at `odds`.
+
+    There is no feed of posted lines for these, so each is derived from the
+    game's spread and total, moved part way to the model. `need` is the worst
+    number that still breaks even on that estimate.
+    """
+    p = -odds / (100 - odds) if odds < 0 else 100 / (odds + 100)
+    z = NormalDist().inv_cdf(p)
+    up, down = (lambda x: np.ceil(2 * x) / 2), (lambda x: np.floor(2 * x) / 2)
+    rows = []
+
+    def add(game, bet, gap, lean, words, need, fair):
+        rows.append({**game, "bet": bet, "lean": gap >= lean, "gap": round(gap, 1),
+                     "need": words.format(need), "fair": round(fair, 1)})
+
+    for _, g in b.groupby("game_id", sort=False):
+        m = g.set_index("market")
+        if not {"spread", "total"} <= set(m.index):
+            continue
+        s, t = m.loc["spread"], m.loc["total"]
+        game = {"game": f"{s.away} @ {s.home}", "start": s.start}
+        market, model = -HALF_SHARE * s.market_line, -HALF_SHARE * s.model
+        est = market + HALF_TRUST * (model - market)  # home first-half margin
+        for team, sign in ((s.home, 1), (s.away, -1)):
+            if sign * (model - market) > 0:
+                add(game, "1st half", abs(model - market), HALF_LEAN,
+                    f"{team} {{:+.1f}} or better", up(-sign * est + z * HALF_SD), -sign * est)
+        for team, sign in ((s.home, 1), (s.away, -1)):
+            market = (t.market_line - sign * s.market_line) / 2
+            model = (t.model - sign * s.model) / 2
+            est = market + TEAM_TOTAL_TRUST * (model - market)
+            over = model > market
+            need = down(est - z * TEAM_TOTAL_SD) if over else up(est + z * TEAM_TOTAL_SD)
+            add(game, "Team total", abs(model - market), TEAM_TOTAL_LEAN,
+                f"{team} {'over' if over else 'under'} {{:.1f}} or "
+                f"{'lower' if over else 'higher'}", need, est)
+    out = pd.DataFrame(rows, columns=["game", "start", "bet", "lean", "gap", "need", "fair"])
+    return out.sort_values(["bet", "gap"], ascending=[True, False], ignore_index=True)
 
 
 def add_picks(log, b, now):
