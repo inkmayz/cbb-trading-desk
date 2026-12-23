@@ -334,21 +334,42 @@ def fetch_cbb_games(season):
 
     key = st.secrets["CBBD_API_KEY"]
 
-    response = requests.get(
-        "https://api.collegebasketballdata.com/games",
-        headers={
-            "Authorization": f"Bearer {key}"
-        },
-        params={
-            "season": season,
-            "seasonType": "regular"
-        },
-        timeout=60
-    )
+    # The API returns at most 3,000 games per request and a season has
+    # about 6,000, so request it in date windows.
+    edges = [
+        f"{season - 1}-10-01", f"{season - 1}-12-10", f"{season}-01-10",
+        f"{season}-02-10", f"{season}-05-01"
+    ]
 
-    response.raise_for_status()
+    games = {}
 
-    return response.json()
+    for start, end in zip(edges, edges[1:]):
+
+        response = requests.get(
+            "https://api.collegebasketballdata.com/games",
+            headers={
+                "Authorization": f"Bearer {key}"
+            },
+            params={
+                "season": season,
+                "seasonType": "regular",
+                "startDateRange": f"{start}T00:00:00Z",
+                "endDateRange": f"{end}T00:00:00Z"
+            },
+            timeout=60
+        )
+
+        response.raise_for_status()
+        batch = response.json()
+
+        if len(batch) >= 3000:
+            raise RuntimeError(
+                f"Hit the 3,000-game limit between {start} and {end}."
+            )
+
+        games.update((game["id"], game) for game in batch)
+
+    return list(games.values())
 
 
 st.divider()
