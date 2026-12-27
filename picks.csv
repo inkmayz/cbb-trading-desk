@@ -16,3 +16,6 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376179,2026-12-29T00:30Z,Mississippi Valley State,Texas Tech,total,Under 135.5,under,135.5,Draft Kings,132.6,2.9,2026-12-27T02:12Z,,,,,,0.0
 373280,2026-12-29T00:30Z,Campbell,Mississippi State,total,Under 153.5,under,153.5,Draft Kings,151.0,2.5,2026-12-27T02:12Z,,,,,,0.0
 376180,2026-12-29T00:00Z,Jackson State,Ole Miss,total,Over 142.5,over,142.5,Draft Kings,144.7,2.2,2026-12-27T02:12Z,,,,,,0.0
+376180,2026-12-29T00:00Z,Jackson State,Ole Miss,spread,Jackson State +34.5,away,-34.5,Draft Kings,-32.0,2.5,2026-12-27T14:02Z,,,,,,1.4
+376186,2026-12-29T03:00Z,Cornell,Washington,spread,Washington -13.5,home,-13.5,Draft Kings,-16.0,2.5,2026-12-27T14:02Z,,,,,,-1.6
+376188,2026-12-29T00:30Z,Stetson,Central Arkansas,total,Under 156.5,under,156.5,Draft Kings,153.2,3.3,2026-12-27T14:02Z,,,,,,0.0
