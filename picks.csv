@@ -20,3 +20,6 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376186,2026-12-29T03:00Z,Cornell,Washington,spread,Washington -13.5,home,-13.5,Draft Kings,-16.0,2.5,2026-12-27T14:02Z,,,,,,-1.6
 376188,2026-12-29T00:30Z,Stetson,Central Arkansas,total,Under 156.5,under,156.5,Draft Kings,153.2,3.3,2026-12-27T14:02Z,,,,,,0.0
 373279,2026-12-29T01:00Z,UL Monroe,Oklahoma,spread,UL Monroe +26.5,away,-26.5,Draft Kings,-24.1,2.4,2026-12-27T16:58Z,,,,,,-0.7
+373280,2026-12-29T00:30Z,Campbell,Mississippi State,spread,Campbell +18.5,away,-18.5,Draft Kings,-16.3,2.2,2026-12-28T02:19Z,,,,,,0.6
+376176,2026-12-29T01:00Z,West Florida,Tarleton State,spread,Tarleton State -6.5,home,-6.5,Draft Kings,-8.5,2.0,2026-12-28T02:19Z,,,,,,0.2
+376223,2026-12-30T01:00Z,NC State,Miami,total,Under 155.5,under,155.5,Draft Kings,152.2,3.3,2026-12-28T02:19Z,,,,,,0.0
