@@ -83,3 +83,5 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 373277,2026-12-30T01:00Z,Omaha,Kansas State,total,Over 147.5,over,147.5,Draft Kings,150.2,2.2,2026-12-29T17:12Z,,,,,,0.0
 376221,2026-12-29T19:00Z,Houston Christian,Oklahoma State,total,Over 156.5,over,156.5,Draft Kings,158.8,2.0,2026-12-29T17:12Z,,,,,,0.0
 373292,2026-12-30T01:00Z,New Hampshire,Iowa State,total,Under 136.0,under,136.0,Bovada,133.7,2.0,2026-12-29T17:12Z,,,,,,0.0
+376213,2026-12-30T01:00Z,Prairie View A&M,Texas A&M,total,Under 164.5,under,164.5,Bovada,162.0,2.5,2026-12-29T20:10Z,,,,,,0.0
+373297,2026-12-30T00:00Z,North Florida,Georgia,total,Under 169.0,under,169.0,Bovada,166.7,2.1,2026-12-29T20:10Z,,,,,,0.0
