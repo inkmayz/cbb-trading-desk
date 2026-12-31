@@ -86,58 +86,58 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376213,2026-12-30T01:00Z,Prairie View A&M,Texas A&M,total,Under 164.5,under,164.5,Bovada,162.0,2.5,2026-12-29T20:10Z,164.0,0.5,70.0,120.0,loss,0.0
 373297,2026-12-30T00:00Z,North Florida,Georgia,total,Under 169.0,under,169.0,Bovada,166.7,2.1,2026-12-29T20:10Z,170.0,-1.0,61.0,106.0,win,0.0
 376240,2026-12-30T17:00Z,Toledo,Michigan,spread,Toledo +23.5,away,-23.5,Draft Kings,-18.9,4.6,2026-12-29T22:57Z,-24.5,-1.0,61.0,86.0,loss,3.0
-373303,2026-12-30T23:00Z,Tennessee Tech,Wofford,spread,Wofford +9.5,home,9.5,Draft Kings,5.7,3.8,2026-12-29T22:57Z,10.5,-1.0,81,79,win,-1.6
-376244,2026-12-30T21:00Z,Oregon,Ohio State,spread,Oregon +9.5,away,-9.5,Draft Kings,-6.0,3.5,2026-12-29T22:57Z,-9.5,-0.0,76,94,loss,-1.0
-378318,2026-12-31T00:00Z,Davidson,Duquesne,spread,Davidson -2.5,away,2.5,Draft Kings,5.6,3.1,2026-12-29T22:57Z,3.5,1.0,85,57,win,1.2
+373303,2026-12-30T23:00Z,Tennessee Tech,Wofford,spread,Wofford +9.5,home,9.5,Draft Kings,5.7,3.8,2026-12-29T22:57Z,10.5,-1.0,81.0,79.0,win,-1.6
+376244,2026-12-30T21:00Z,Oregon,Ohio State,spread,Oregon +9.5,away,-9.5,Draft Kings,-6.0,3.5,2026-12-29T22:57Z,-9.5,-0.0,76.0,94.0,loss,-1.0
+378318,2026-12-31T00:00Z,Davidson,Duquesne,spread,Davidson -2.5,away,2.5,Draft Kings,5.6,3.1,2026-12-29T22:57Z,3.5,1.0,85.0,57.0,win,1.2
 376231,2026-12-29T23:00Z,Coppin State,UMBC,spread,Coppin State +7.5,away,-7.5,Draft Kings,-4.6,2.9,2026-12-29T22:57Z,-7.5,-0.0,75.0,63.0,win,1.0
 378309,2026-12-30T19:00Z,Temple,Rice,spread,Rice +1.5,home,1.5,Draft Kings,-1.4,2.9,2026-12-29T22:57Z,1.5,0.0,59.0,60.0,win,1.1
 376239,2026-12-30T19:00Z,New Haven,Nebraska,spread,New Haven +38.5,away,-38.5,Draft Kings,-35.7,2.8,2026-12-29T22:57Z,-37.5,1.0,53.0,93.0,loss,-0.0
-376257,2026-12-31T01:00Z,Louisville,Virginia Tech,spread,Virginia Tech +1.5,home,1.5,Draft Kings,-1.3,2.8,2026-12-29T22:57Z,,,,,,-1.1
-373307,2026-12-31T00:00Z,The Citadel,UNC Greensboro,spread,The Citadel +7.5,away,-7.5,Draft Kings,-4.8,2.7,2026-12-29T22:57Z,-7.5,-0.0,69,77,loss,0.2
-373308,2026-12-31T02:00Z,Morehead State,UT Martin,spread,Morehead State +10.5,away,-10.5,Draft Kings,-7.9,2.6,2026-12-29T22:57Z,,,,,,-0.2
-378314,2026-12-31T00:00Z,Richmond,George Mason,spread,Richmond +8.5,away,-8.5,Draft Kings,-6.0,2.5,2026-12-29T22:57Z,-8.5,-0.0,74,87,loss,0.7
-378315,2026-12-31T00:00Z,Rhode Island,Saint Joseph's,spread,Rhode Island +6.5,away,-6.5,Draft Kings,-4.0,2.5,2026-12-29T22:57Z,-6.5,-0.0,62,75,loss,-0.1
-376264,2026-12-31T00:00Z,Wright State,Cleveland State,spread,Wright State -10.5,away,10.5,Draft Kings,12.9,2.4,2026-12-29T22:57Z,11.5,1.0,100,66,win,1.5
+376257,2026-12-31T01:00Z,Louisville,Virginia Tech,spread,Virginia Tech +1.5,home,1.5,Draft Kings,-1.3,2.8,2026-12-29T22:57Z,1.5,0.0,84,80,loss,-1.1
+373307,2026-12-31T00:00Z,The Citadel,UNC Greensboro,spread,The Citadel +7.5,away,-7.5,Draft Kings,-4.8,2.7,2026-12-29T22:57Z,-7.5,-0.0,69.0,77.0,loss,0.2
+373308,2026-12-31T02:00Z,Morehead State,UT Martin,spread,Morehead State +10.5,away,-10.5,Draft Kings,-7.9,2.6,2026-12-29T22:57Z,-9.5,1.0,67,84,loss,-0.2
+378314,2026-12-31T00:00Z,Richmond,George Mason,spread,Richmond +8.5,away,-8.5,Draft Kings,-6.0,2.5,2026-12-29T22:57Z,-8.5,-0.0,74.0,87.0,loss,0.7
+378315,2026-12-31T00:00Z,Rhode Island,Saint Joseph's,spread,Rhode Island +6.5,away,-6.5,Draft Kings,-4.0,2.5,2026-12-29T22:57Z,-6.5,-0.0,62.0,75.0,loss,-0.1
+376264,2026-12-31T00:00Z,Wright State,Cleveland State,spread,Wright State -10.5,away,10.5,Draft Kings,12.9,2.4,2026-12-29T22:57Z,11.5,1.0,100.0,66.0,win,1.5
 376245,2026-12-30T19:00Z,Army,Holy Cross,spread,Holy Cross +3.5,home,3.5,Draft Kings,1.4,2.1,2026-12-29T22:57Z,1.5,2.0,75.0,56.0,loss,0.4
-376260,2026-12-30T21:00Z,California,North Carolina,spread,California +5.5,away,-5.5,Draft Kings,-3.5,2.0,2026-12-29T22:57Z,-4.5,1.0,62,79,loss,0.8
-376253,2026-12-31T01:00Z,Xavier,Georgetown,total,Over 158.5,over,158.5,Draft Kings,162.1,3.6,2026-12-29T22:57Z,,,,,,0.0
+376260,2026-12-30T21:00Z,California,North Carolina,spread,California +5.5,away,-5.5,Draft Kings,-3.5,2.0,2026-12-29T22:57Z,-4.5,1.0,62.0,79.0,loss,0.8
+376253,2026-12-31T01:00Z,Xavier,Georgetown,total,Over 158.5,over,158.5,Draft Kings,162.1,3.6,2026-12-29T22:57Z,158.5,-0.0,83,85,win,0.0
 376239,2026-12-30T19:00Z,New Haven,Nebraska,total,Under 139.5,under,139.5,Draft Kings,136.1,3.4,2026-12-29T22:57Z,140.5,-1.0,53.0,93.0,loss,0.0
-376264,2026-12-31T00:00Z,Wright State,Cleveland State,total,Over 148.5,over,148.5,Draft Kings,151.4,2.9,2026-12-29T22:57Z,150.5,2.0,100,66,win,0.0
+376264,2026-12-31T00:00Z,Wright State,Cleveland State,total,Over 148.5,over,148.5,Draft Kings,151.4,2.9,2026-12-29T22:57Z,150.5,2.0,100.0,66.0,win,0.0
 373304,2026-12-30T18:00Z,Chattanooga,Western Carolina,total,Over 147.5,over,147.5,Draft Kings,150.3,2.8,2026-12-29T22:57Z,149.5,2.0,72.0,73.0,loss,0.0
-376243,2026-12-30T23:00Z,USC,Purdue,total,Over 144.5,over,144.5,Draft Kings,147.3,2.8,2026-12-29T22:57Z,144.5,-0.0,76,81,win,0.0
-373307,2026-12-31T00:00Z,The Citadel,UNC Greensboro,total,Over 140.5,over,140.5,Draft Kings,143.1,2.6,2026-12-29T22:57Z,142.5,2.0,69,77,win,0.0
+376243,2026-12-30T23:00Z,USC,Purdue,total,Over 144.5,over,144.5,Draft Kings,147.3,2.8,2026-12-29T22:57Z,144.5,-0.0,76.0,81.0,win,0.0
+373307,2026-12-31T00:00Z,The Citadel,UNC Greensboro,total,Over 140.5,over,140.5,Draft Kings,143.1,2.6,2026-12-29T22:57Z,142.5,2.0,69.0,77.0,win,0.0
 376199,2026-12-29T23:30Z,Columbia,UAlbany,total,Under 150.5,under,150.5,Draft Kings,148.3,2.2,2026-12-29T22:57Z,150.5,0.0,80.0,75.0,loss,0.0
-376242,2026-12-31T01:00Z,Stetson,Little Rock,total,Under 157.5,under,157.5,Draft Kings,155.3,2.2,2026-12-29T22:57Z,,,,,,0.0
+376242,2026-12-31T01:00Z,Stetson,Little Rock,total,Under 157.5,under,157.5,Draft Kings,155.3,2.2,2026-12-29T22:57Z,157.5,0.0,88,90,loss,0.0
 373298,2026-12-29T23:00Z,Long Island University,Florida,total,Over 146.5,over,146.5,Bovada,148.6,2.1,2026-12-29T22:57Z,146.5,-0.0,48.0,77.0,loss,0.0
-376255,2026-12-31T00:00Z,IU Indianapolis,Northern Kentucky,total,Under 160.5,under,160.5,Draft Kings,158.4,2.1,2026-12-29T22:57Z,160.5,0.0,79,78,win,0.0
-376266,2026-12-31T00:00Z,Green Bay,Oakland,total,Over 150.5,over,150.5,Draft Kings,152.5,2.0,2026-12-29T22:57Z,150.5,-0.0,57,72,loss,0.0
-378308,2026-12-31T01:00Z,South Florida,Tulsa,total,Under 157.5,under,157.5,Draft Kings,155.5,2.0,2026-12-29T22:57Z,,,,,,0.0
-373306,2026-12-30T23:00Z,East Tennessee State,Mercer,spread,Mercer +1.5,home,1.5,Draft Kings,-2.5,4.0,2026-12-30T02:16Z,-1.5,3.0,82,80,loss,-0.1
+376255,2026-12-31T00:00Z,IU Indianapolis,Northern Kentucky,total,Under 160.5,under,160.5,Draft Kings,158.4,2.1,2026-12-29T22:57Z,160.5,0.0,79.0,78.0,win,0.0
+376266,2026-12-31T00:00Z,Green Bay,Oakland,total,Over 150.5,over,150.5,Draft Kings,152.5,2.0,2026-12-29T22:57Z,150.5,-0.0,57.0,72.0,loss,0.0
+378308,2026-12-31T01:00Z,South Florida,Tulsa,total,Under 157.5,under,157.5,Draft Kings,155.5,2.0,2026-12-29T22:57Z,159.5,-2.0,88,87,loss,0.0
+373306,2026-12-30T23:00Z,East Tennessee State,Mercer,spread,Mercer +1.5,home,1.5,Draft Kings,-2.5,4.0,2026-12-30T02:16Z,-1.5,3.0,82.0,80.0,loss,-0.1
 376246,2026-12-30T19:00Z,Boston University,Loyola Maryland,spread,Loyola Maryland +11.5,home,11.5,Draft Kings,8.9,2.6,2026-12-30T02:16Z,10.5,1.0,77.0,70.0,win,0.4
 373304,2026-12-30T18:00Z,Chattanooga,Western Carolina,spread,Western Carolina -2.5,home,-2.5,Draft Kings,-4.9,2.4,2026-12-30T02:16Z,-2.5,0.0,72.0,73.0,loss,-0.3
-376247,2026-12-30T21:00Z,Lafayette,Navy,spread,Lafayette +1.5,away,-1.5,Draft Kings,0.6,2.1,2026-12-30T02:16Z,1.5,3.0,67,69,loss,-0.1
-373303,2026-12-30T23:00Z,Tennessee Tech,Wofford,total,Under 174.5,under,174.5,Draft Kings,172.0,2.5,2026-12-30T02:16Z,172.5,2.0,81,79,win,0.0
-378316,2026-12-31T00:00Z,La Salle,Dayton,total,Over 142.5,over,142.5,Draft Kings,144.8,2.3,2026-12-30T02:16Z,143.5,1.0,66,81,win,0.0
+376247,2026-12-30T21:00Z,Lafayette,Navy,spread,Lafayette +1.5,away,-1.5,Draft Kings,0.6,2.1,2026-12-30T02:16Z,1.5,3.0,67.0,69.0,loss,-0.1
+373303,2026-12-30T23:00Z,Tennessee Tech,Wofford,total,Under 174.5,under,174.5,Draft Kings,172.0,2.5,2026-12-30T02:16Z,172.5,2.0,81.0,79.0,win,0.0
+378316,2026-12-31T00:00Z,La Salle,Dayton,total,Over 142.5,over,142.5,Draft Kings,144.8,2.3,2026-12-30T02:16Z,143.5,1.0,66.0,81.0,win,0.0
 376210,2026-12-30T03:00Z,Yale,San Francisco,total,Under 137.0,under,137.0,Bovada,134.0,2.2,2026-12-30T02:16Z,138.0,-1.0,61.0,77.0,loss,0.0
-378316,2026-12-31T00:00Z,La Salle,Dayton,spread,La Salle +11.5,away,-11.5,Draft Kings,-8.9,2.3,2026-12-30T14:18Z,-9.5,2.0,66,81,loss,1.6
-376260,2026-12-30T21:00Z,California,North Carolina,total,Under 156.0,under,156.0,Bovada,152.2,3.5,2026-12-30T14:18Z,156.0,0.0,62,79,win,0.0
-378311,2026-12-31T00:30Z,Tulane,UAB,total,Over 149.5,over,149.5,Bovada,152.2,2.7,2026-12-30T14:18Z,,,,,,0.0
+378316,2026-12-31T00:00Z,La Salle,Dayton,spread,La Salle +11.5,away,-11.5,Draft Kings,-8.9,2.3,2026-12-30T14:18Z,-9.5,2.0,66.0,81.0,loss,1.6
+376260,2026-12-30T21:00Z,California,North Carolina,total,Under 156.0,under,156.0,Bovada,152.2,3.5,2026-12-30T14:18Z,156.0,0.0,62.0,79.0,win,0.0
+378311,2026-12-31T00:30Z,Tulane,UAB,total,Over 149.5,over,149.5,Bovada,152.2,2.7,2026-12-30T14:18Z,150.5,1.0,81,80,win,0.0
 376240,2026-12-30T17:00Z,Toledo,Michigan,total,Under 167.5,under,167.5,Bovada,165.1,2.4,2026-12-30T14:18Z,168.0,-0.5,61.0,86.0,win,0.0
-373288,2026-12-30T23:00Z,Akron,Massachusetts,total,Under 151.5,under,151.5,Draft Kings,149.2,2.3,2026-12-30T14:18Z,158.5,-7.0,81,70,win,0.0
-378318,2026-12-31T00:00Z,Davidson,Duquesne,total,Under 137.5,under,137.5,Draft Kings,134.9,2.1,2026-12-30T14:18Z,135.5,2.0,85,57,loss,0.0
-376256,2026-12-30T23:00Z,Northern Illinois,Youngstown State,total,Under 146.5,under,146.5,Draft Kings,144.3,2.0,2026-12-30T14:18Z,145.5,1.0,77,74,loss,0.0
-373309,2026-12-31T02:00Z,Lindenwood,SIU Edwardsville,total,Over 137.0,over,137.0,Bovada,139.2,2.0,2026-12-30T14:18Z,,,,,,0.0
-378310,2026-12-31T02:30Z,East Carolina,Memphis,spread,Memphis -16.5,home,-16.5,Draft Kings,-18.9,2.1,2026-12-30T17:09Z,,,,,,-0.2
-376266,2026-12-31T00:00Z,Green Bay,Oakland,spread,Green Bay +3.5,away,-3.5,Draft Kings,-1.2,2.0,2026-12-30T17:09Z,-3.5,-0.0,57,72,loss,-1.1
-376244,2026-12-30T21:00Z,Oregon,Ohio State,total,Under 161.5,under,161.5,Bovada,157.7,3.8,2026-12-30T17:09Z,160.5,1.0,76,94,loss,0.0
-378313,2026-12-31T00:00Z,Saint Louis,Fordham,total,Over 152.5,over,152.5,Draft Kings,155.1,2.4,2026-12-30T17:09Z,,,,,,0.0
-376257,2026-12-31T01:00Z,Louisville,Virginia Tech,total,Over 146.5,over,146.5,Draft Kings,149.4,2.4,2026-12-30T17:09Z,,,,,,0.0
-376247,2026-12-30T21:00Z,Lafayette,Navy,total,Over 133.5,over,133.5,Bovada,135.8,2.3,2026-12-30T17:09Z,133.5,-0.0,67,69,win,0.0
-376258,2026-12-31T00:30Z,Duke,Georgia Tech,total,Over 154.0,over,154.0,Bovada,156.4,2.1,2026-12-30T17:09Z,,,,,,0.0
+373288,2026-12-30T23:00Z,Akron,Massachusetts,total,Under 151.5,under,151.5,Draft Kings,149.2,2.3,2026-12-30T14:18Z,158.5,-7.0,81.0,70.0,win,0.0
+378318,2026-12-31T00:00Z,Davidson,Duquesne,total,Under 137.5,under,137.5,Draft Kings,134.9,2.1,2026-12-30T14:18Z,135.5,2.0,85.0,57.0,loss,0.0
+376256,2026-12-30T23:00Z,Northern Illinois,Youngstown State,total,Under 146.5,under,146.5,Draft Kings,144.3,2.0,2026-12-30T14:18Z,145.5,1.0,77.0,74.0,loss,0.0
+373309,2026-12-31T02:00Z,Lindenwood,SIU Edwardsville,total,Over 137.0,over,137.0,Bovada,139.2,2.0,2026-12-30T14:18Z,138.5,1.5,62,74,loss,0.0
+378310,2026-12-31T02:30Z,East Carolina,Memphis,spread,Memphis -16.5,home,-16.5,Draft Kings,-18.9,2.1,2026-12-30T17:09Z,-17.5,1.0,73,89,loss,-0.2
+376266,2026-12-31T00:00Z,Green Bay,Oakland,spread,Green Bay +3.5,away,-3.5,Draft Kings,-1.2,2.0,2026-12-30T17:09Z,-3.5,-0.0,57.0,72.0,loss,-1.1
+376244,2026-12-30T21:00Z,Oregon,Ohio State,total,Under 161.5,under,161.5,Bovada,157.7,3.8,2026-12-30T17:09Z,160.5,1.0,76.0,94.0,loss,0.0
+378313,2026-12-31T00:00Z,Saint Louis,Fordham,total,Over 152.5,over,152.5,Draft Kings,155.1,2.4,2026-12-30T17:09Z,152.5,-0.0,82,91,win,0.0
+376257,2026-12-31T01:00Z,Louisville,Virginia Tech,total,Over 146.5,over,146.5,Draft Kings,149.4,2.4,2026-12-30T17:09Z,146.5,-0.0,84,80,win,0.0
+376247,2026-12-30T21:00Z,Lafayette,Navy,total,Over 133.5,over,133.5,Bovada,135.8,2.3,2026-12-30T17:09Z,133.5,-0.0,67.0,69.0,win,0.0
+376258,2026-12-31T00:30Z,Duke,Georgia Tech,total,Over 154.0,over,154.0,Bovada,156.4,2.1,2026-12-30T17:09Z,150.0,-4.0,80,60,loss,0.0
 376271,2027-01-01T00:00Z,UConn,Butler,spread,Butler +9.5,home,9.5,Draft Kings,6.4,3.1,2026-12-30T20:10Z,,,,,,-2.1
-376256,2026-12-30T23:00Z,Northern Illinois,Youngstown State,spread,Youngstown State +2.5,home,2.5,Bovada,-0.0,2.5,2026-12-30T20:10Z,2.5,0.0,77,74,loss,-0.4
-376255,2026-12-31T00:00Z,IU Indianapolis,Northern Kentucky,spread,Northern Kentucky -1.5,home,-1.5,Draft Kings,-4.3,2.5,2026-12-30T20:10Z,-2.5,1.0,79,78,loss,-2.6
-378312,2026-12-31T01:00Z,VCU,St. Bonaventure,total,Under 147.5,under,147.5,Bovada,144.5,3.0,2026-12-30T20:10Z,,,,,,0.0
+376256,2026-12-30T23:00Z,Northern Illinois,Youngstown State,spread,Youngstown State +2.5,home,2.5,Bovada,-0.0,2.5,2026-12-30T20:10Z,2.5,0.0,77.0,74.0,loss,-0.4
+376255,2026-12-31T00:00Z,IU Indianapolis,Northern Kentucky,spread,Northern Kentucky -1.5,home,-1.5,Draft Kings,-4.3,2.5,2026-12-30T20:10Z,-2.5,1.0,79.0,78.0,loss,-2.6
+378312,2026-12-31T01:00Z,VCU,St. Bonaventure,total,Under 147.5,under,147.5,Bovada,144.5,3.0,2026-12-30T20:10Z,145.0,2.5,64,78,win,0.0
 376271,2027-01-01T00:00Z,UConn,Butler,total,Over 147.5,over,147.5,Draft Kings,149.7,2.2,2026-12-30T20:10Z,,,,,,0.0
 373327,2026-12-31T19:00Z,Campbell,UNC Wilmington,spread,Campbell +8.5,away,-8.5,Draft Kings,-2.0,6.5,2026-12-30T22:59Z,,,,,,3.9
 373317,2026-12-31T19:00Z,Arkansas State,James Madison,spread,James Madison -3.5,home,-3.5,Draft Kings,-9.7,6.2,2026-12-30T22:59Z,,,,,,-4.9
@@ -158,9 +158,19 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376282,2027-01-01T02:00Z,UC Santa Barbara,California Baptist,total,Under 141.5,under,141.5,Draft Kings,137.9,3.6,2026-12-30T22:59Z,,,,,,0.0
 378324,2027-01-01T01:00Z,North Texas,Wichita State,total,Under 146.5,under,146.5,Draft Kings,143.2,3.3,2026-12-30T22:59Z,,,,,,0.0
 373313,2027-01-01T02:00Z,Utah Tech,Idaho,total,Under 155.5,under,155.5,Draft Kings,152.6,2.9,2026-12-30T22:59Z,,,,,,0.0
-376254,2026-12-31T00:00Z,Robert Morris,Purdue Fort Wayne,total,Under 139.5,under,139.5,Draft Kings,137.0,2.5,2026-12-30T22:59Z,140.5,-1.0,65,59,win,0.0
+376254,2026-12-31T00:00Z,Robert Morris,Purdue Fort Wayne,total,Under 139.5,under,139.5,Draft Kings,137.0,2.5,2026-12-30T22:59Z,140.5,-1.0,65.0,59.0,win,0.0
 373319,2026-12-31T20:00Z,Louisiana,Georgia Southern,total,Over 140.5,over,140.5,Draft Kings,142.9,2.4,2026-12-30T22:59Z,,,,,,0.0
 373323,2026-12-31T20:30Z,Missouri State,Sam Houston,total,Over 143.5,over,143.5,Draft Kings,145.9,2.4,2026-12-30T22:59Z,,,,,,0.0
 373318,2026-12-31T18:00Z,Southern Miss,Georgia State,total,Over 149.5,over,149.5,Draft Kings,151.7,2.2,2026-12-30T22:59Z,,,,,,0.0
 373326,2026-12-31T21:00Z,Florida International,New Mexico State,total,Under 157.5,under,157.5,Draft Kings,153.9,3.6,2026-12-31T02:16Z,,,,,,0.0
 376283,2026-12-31T23:00Z,UC Irvine,Long Beach State,total,Over 144.5,over,144.5,Draft Kings,146.5,2.0,2026-12-31T02:16Z,,,,,,0.0
+376281,2026-12-31T21:00Z,Eastern Kentucky,West Florida,spread,Eastern Kentucky +1.5,away,-1.5,Bovada,2.0,3.5,2026-12-31T14:19Z,,,,,,0.3
+376273,2026-12-31T21:00Z,North Florida,Abilene Christian,spread,North Florida +6.5,away,-6.5,Bovada,-4.3,2.2,2026-12-31T14:19Z,,,,,,0.1
+376269,2026-12-31T19:00Z,North Alabama,Bellarmine,total,Over 144.5,over,144.5,Bovada,148.5,3.5,2026-12-31T14:19Z,,,,,,0.0
+373317,2026-12-31T19:00Z,Arkansas State,James Madison,total,Under 164.5,under,164.5,Bovada,161.3,3.2,2026-12-31T14:19Z,,,,,,0.0
+376278,2026-12-31T19:00Z,Florida Gulf Coast,Central Arkansas,total,Under 154.5,under,154.5,Bovada,151.9,2.6,2026-12-31T14:19Z,,,,,,0.0
+373315,2026-12-31T19:00Z,UL Monroe,Old Dominion,total,Over 137.5,over,137.5,Bovada,140.1,2.6,2026-12-31T14:19Z,,,,,,0.0
+376280,2026-12-31T21:00Z,Cal State Bakersfield,Utah Valley,total,Over 152.5,over,152.5,Draft Kings,155.1,2.6,2026-12-31T14:19Z,,,,,,0.0
+373324,2026-12-31T23:00Z,Western Kentucky,Kennesaw State,total,Over 158.5,over,158.5,Bovada,160.8,2.3,2026-12-31T14:19Z,,,,,,0.0
+376279,2026-12-31T20:00Z,West Georgia,Lipscomb,total,Under 165.5,under,165.5,Bovada,163.5,2.0,2026-12-31T14:19Z,,,,,,0.0
+373314,2026-12-31T22:00Z,Southern Utah,Eastern Washington,total,Over 150.5,over,150.5,Draft Kings,152.7,2.0,2026-12-31T14:19Z,,,,,,0.0
