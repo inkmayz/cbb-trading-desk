@@ -161,7 +161,7 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376254,2026-12-31T00:00Z,Robert Morris,Purdue Fort Wayne,total,Under 139.5,under,139.5,Draft Kings,137.0,2.5,2026-12-30T22:59Z,140.5,-1.0,65.0,59.0,win,0.0
 373319,2026-12-31T20:00Z,Louisiana,Georgia Southern,total,Over 140.5,over,140.5,Draft Kings,142.9,2.4,2026-12-30T22:59Z,,,,,,0.0
 373323,2026-12-31T20:30Z,Missouri State,Sam Houston,total,Over 143.5,over,143.5,Draft Kings,145.9,2.4,2026-12-30T22:59Z,,,,,,0.0
-373318,2026-12-31T18:00Z,Southern Miss,Georgia State,total,Over 149.5,over,149.5,Draft Kings,151.7,2.2,2026-12-30T22:59Z,,,,,,0.0
+373318,2026-12-31T18:00Z,Southern Miss,Georgia State,total,Over 149.5,over,149.5,Draft Kings,151.7,2.2,2026-12-30T22:59Z,146.5,-3.0,64,82,loss,0.0
 373326,2026-12-31T21:00Z,Florida International,New Mexico State,total,Under 157.5,under,157.5,Draft Kings,153.9,3.6,2026-12-31T02:16Z,,,,,,0.0
 376283,2026-12-31T23:00Z,UC Irvine,Long Beach State,total,Over 144.5,over,144.5,Draft Kings,146.5,2.0,2026-12-31T02:16Z,,,,,,0.0
 376281,2026-12-31T21:00Z,Eastern Kentucky,West Florida,spread,Eastern Kentucky +1.5,away,-1.5,Bovada,2.0,3.5,2026-12-31T14:19Z,,,,,,0.3
@@ -177,3 +177,9 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376279,2026-12-31T20:00Z,West Georgia,Lipscomb,spread,Lipscomb -5.0,home,-5.0,Bovada,-7.4,2.1,2026-12-31T17:12Z,,,,,,-0.7
 376274,2026-12-31T19:00Z,Austin Peay,Queens University,total,Under 165.5,under,165.5,Draft Kings,162.9,2.6,2026-12-31T17:12Z,,,,,,0.0
 373310,2026-12-31T21:00Z,Northern Arizona,Weber State,total,Over 152.0,over,152.0,Bovada,154.4,2.1,2026-12-31T17:12Z,,,,,,0.0
+373323,2026-12-31T20:30Z,Missouri State,Sam Houston,spread,Sam Houston -13.5,home,-13.5,Draft Kings,-16.1,2.3,2026-12-31T20:01Z,,,,,,-2.9
+376284,2026-12-31T21:00Z,Cal State Northridge,Sacramento State,spread,Sacramento State +2.0,home,2.0,Bovada,-0.3,2.1,2026-12-31T20:01Z,,,,,,0.0
+376296,2027-01-02T00:00Z,Fairfield,Rider,spread,Rider +9.5,home,9.5,Draft Kings,7.4,2.1,2026-12-31T20:01Z,,,,,,0.3
+376292,2027-01-01T19:00Z,Merrimack,Manhattan,spread,Manhattan +3.5,home,3.5,Draft Kings,1.5,2.0,2026-12-31T20:01Z,,,,,,0.1
+376295,2027-01-01T20:00Z,Iona,Siena,total,Under 162.5,under,162.5,Draft Kings,158.6,3.9,2026-12-31T20:01Z,,,,,,0.0
+376296,2027-01-02T00:00Z,Fairfield,Rider,total,Over 139.5,over,139.5,Draft Kings,142.3,2.8,2026-12-31T20:01Z,,,,,,0.0
