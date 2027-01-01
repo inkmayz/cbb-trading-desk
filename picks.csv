@@ -141,23 +141,23 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376271,2027-01-01T00:00Z,UConn,Butler,total,Over 147.5,over,147.5,Draft Kings,149.7,2.2,2026-12-30T20:10Z,142.5,-5.0,72.0,60.0,loss,0.0
 373327,2026-12-31T19:00Z,Campbell,UNC Wilmington,spread,Campbell +8.5,away,-8.5,Draft Kings,-2.0,6.5,2026-12-30T22:59Z,-6.5,2.0,78.0,85.0,win,3.9
 373317,2026-12-31T19:00Z,Arkansas State,James Madison,spread,James Madison -3.5,home,-3.5,Draft Kings,-9.7,6.2,2026-12-30T22:59Z,-2.5,-1.0,93.0,96.0,loss,-4.9
-376268,2027-01-01T01:00Z,Cornell,Gonzaga,spread,Cornell +32.5,away,-32.5,Draft Kings,-27.8,4.7,2026-12-30T22:59Z,-32.5,-0.0,66,112,loss,-0.9
+376268,2027-01-01T01:00Z,Cornell,Gonzaga,spread,Cornell +32.5,away,-32.5,Draft Kings,-27.8,4.7,2026-12-30T22:59Z,-32.5,-0.0,66.0,112.0,loss,-0.9
 373324,2026-12-31T23:00Z,Western Kentucky,Kennesaw State,spread,Kennesaw State +1.5,home,1.5,Draft Kings,-2.1,3.6,2026-12-30T22:59Z,1.5,0.0,65.0,61.0,loss,-2.6
 376275,2026-12-31T22:00Z,UC San Diego,Cal State Fullerton,spread,Cal State Fullerton -5.5,home,-5.5,Draft Kings,-8.8,3.3,2026-12-30T22:59Z,-6.5,1.0,101.0,92.0,loss,-2.1
 376272,2026-12-31T22:00Z,Marquette,Creighton,spread,Marquette +1.5,away,-1.5,Draft Kings,1.5,3.0,2026-12-30T22:59Z,-1.5,-0.0,81.0,91.0,loss,-1.0
 376280,2026-12-31T21:00Z,Cal State Bakersfield,Utah Valley,spread,Cal State Bakersfield +5.5,away,-5.5,Draft Kings,-2.6,2.9,2026-12-30T22:59Z,-6.5,-1.0,64.0,77.0,loss,1.1
 373322,2026-12-31T21:30Z,Southeast Missouri State,Eastern Illinois,spread,Eastern Illinois +4.5,home,4.5,Draft Kings,1.9,2.6,2026-12-30T22:59Z,4.5,0.0,88.0,64.0,loss,-0.9
-373332,2027-01-01T01:30Z,Tennessee State,Southern Indiana,spread,Southern Indiana +8.5,home,8.5,Draft Kings,5.9,2.6,2026-12-30T22:59Z,9.5,-1.0,80,67,loss,-0.1
+373332,2027-01-01T01:30Z,Tennessee State,Southern Indiana,spread,Southern Indiana +8.5,home,8.5,Draft Kings,5.9,2.6,2026-12-30T22:59Z,9.5,-1.0,80.0,67.0,loss,-0.1
 373325,2026-12-31T22:00Z,Middle Tennessee,Jacksonville State,spread,Jacksonville State +1.5,home,1.5,Draft Kings,-0.9,2.4,2026-12-30T22:59Z,-1.5,3.0,61.0,62.0,win,-0.2
 373310,2026-12-31T21:00Z,Northern Arizona,Weber State,spread,Northern Arizona -2.5,away,2.5,Draft Kings,4.5,2.0,2026-12-30T22:59Z,4.5,2.0,81.0,67.0,win,0.8
-376268,2027-01-01T01:00Z,Cornell,Gonzaga,total,Under 168.5,under,168.5,Draft Kings,163.4,5.1,2026-12-30T22:59Z,165.5,3.0,66,112,loss,0.0
+376268,2027-01-01T01:00Z,Cornell,Gonzaga,total,Under 168.5,under,168.5,Draft Kings,163.4,5.1,2026-12-30T22:59Z,165.5,3.0,66.0,112.0,loss,0.0
 373321,2026-12-31T18:00Z,Troy,App State,total,Under 136.5,under,136.5,Draft Kings,132.2,4.3,2026-12-30T22:59Z,136.5,0.0,85.0,75.0,loss,0.0
 373322,2026-12-31T21:30Z,Southeast Missouri State,Eastern Illinois,total,Over 139.5,over,139.5,Draft Kings,143.4,3.9,2026-12-30T22:59Z,139.5,-0.0,88.0,64.0,win,0.0
 373311,2026-12-31T21:00Z,Portland State,Montana State,total,Under 150.5,under,150.5,Draft Kings,146.7,3.8,2026-12-30T22:59Z,152.5,-2.0,74.0,79.0,loss,0.0
 376272,2026-12-31T22:00Z,Marquette,Creighton,total,Under 149.5,under,149.5,Draft Kings,145.7,3.8,2026-12-30T22:59Z,147.5,2.0,81.0,91.0,loss,0.0
-376282,2027-01-01T02:00Z,UC Santa Barbara,California Baptist,total,Under 141.5,under,141.5,Draft Kings,137.9,3.6,2026-12-30T22:59Z,139.5,2.0,64,57,win,0.0
-378324,2027-01-01T01:00Z,North Texas,Wichita State,total,Under 146.5,under,146.5,Draft Kings,143.2,3.3,2026-12-30T22:59Z,147.5,-1.0,78,80,loss,0.0
-373313,2027-01-01T02:00Z,Utah Tech,Idaho,total,Under 155.5,under,155.5,Draft Kings,152.6,2.9,2026-12-30T22:59Z,154.5,1.0,76,94,loss,0.0
+376282,2027-01-01T02:00Z,UC Santa Barbara,California Baptist,total,Under 141.5,under,141.5,Draft Kings,137.9,3.6,2026-12-30T22:59Z,139.5,2.0,64.0,57.0,win,0.0
+378324,2027-01-01T01:00Z,North Texas,Wichita State,total,Under 146.5,under,146.5,Draft Kings,143.2,3.3,2026-12-30T22:59Z,147.5,-1.0,78.0,80.0,loss,0.0
+373313,2027-01-01T02:00Z,Utah Tech,Idaho,total,Under 155.5,under,155.5,Draft Kings,152.6,2.9,2026-12-30T22:59Z,154.5,1.0,76.0,94.0,loss,0.0
 376254,2026-12-31T00:00Z,Robert Morris,Purdue Fort Wayne,total,Under 139.5,under,139.5,Draft Kings,137.0,2.5,2026-12-30T22:59Z,140.5,-1.0,65.0,59.0,win,0.0
 373319,2026-12-31T20:00Z,Louisiana,Georgia Southern,total,Over 140.5,over,140.5,Draft Kings,142.9,2.4,2026-12-30T22:59Z,138.5,-2.0,74.0,77.0,win,0.0
 373323,2026-12-31T20:30Z,Missouri State,Sam Houston,total,Over 143.5,over,143.5,Draft Kings,145.9,2.4,2026-12-30T22:59Z,145.5,2.0,76.0,70.0,win,0.0
@@ -190,3 +190,5 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376293,2027-01-01T19:00Z,Gardner-Webb,Winthrop,total,Over 157.5,over,157.5,Bovada,159.8,2.3,2027-01-01T14:15Z,,,,,,0.0
 376287,2027-01-01T22:00Z,Charleston Southern,Longwood,total,Under 161.5,under,161.5,Bovada,159.3,2.2,2027-01-01T14:15Z,,,,,,0.0
 376290,2027-01-01T19:00Z,Saint Peter's,Quinnipiac,total,Over 130.5,over,130.5,Draft Kings,132.7,2.0,2027-01-01T14:15Z,,,,,,0.0
+376288,2027-01-01T22:00Z,UIC,Belmont,total,Over 135.0,over,135.0,Bovada,137.9,2.6,2027-01-01T17:06Z,,,,,,0.0
+376324,2027-01-02T19:00Z,USC,Indiana,total,Over 154.5,over,154.5,Draft Kings,156.6,2.1,2027-01-01T17:06Z,,,,,,0.0
