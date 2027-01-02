@@ -179,18 +179,18 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 373310,2026-12-31T21:00Z,Northern Arizona,Weber State,total,Over 152.0,over,152.0,Bovada,154.4,2.1,2026-12-31T17:12Z,154.5,2.5,81.0,67.0,loss,0.0
 373323,2026-12-31T20:30Z,Missouri State,Sam Houston,spread,Sam Houston -13.5,home,-13.5,Draft Kings,-16.1,2.3,2026-12-31T20:01Z,-13.5,0.0,76.0,70.0,loss,-2.9
 376284,2026-12-31T21:00Z,Cal State Northridge,Sacramento State,spread,Sacramento State +2.0,home,2.0,Bovada,-0.3,2.1,2026-12-31T20:01Z,2.0,0.0,81.0,66.0,loss,0.0
-376296,2027-01-02T00:00Z,Fairfield,Rider,spread,Rider +9.5,home,9.5,Draft Kings,7.4,2.1,2026-12-31T20:01Z,,,,,,0.3
-376292,2027-01-01T19:00Z,Merrimack,Manhattan,spread,Manhattan +3.5,home,3.5,Draft Kings,1.5,2.0,2026-12-31T20:01Z,4.5,-1.0,72,68,loss,0.1
-376295,2027-01-01T20:00Z,Iona,Siena,total,Under 162.5,under,162.5,Draft Kings,158.6,3.9,2026-12-31T20:01Z,165.5,-3.0,71,84,win,0.0
-376296,2027-01-02T00:00Z,Fairfield,Rider,total,Over 139.5,over,139.5,Draft Kings,142.3,2.8,2026-12-31T20:01Z,,,,,,0.0
-376294,2027-01-01T19:00Z,Canisius,Marist,total,Over 130.5,over,130.5,Draft Kings,132.7,2.2,2027-01-01T02:22Z,133.5,3.0,54,82,win,0.0
-376286,2027-01-01T21:00Z,Presbyterian,Radford,spread,Radford -1.5,home,-1.5,Bovada,-3.8,2.3,2027-01-01T14:15Z,,,,,,0.7
-376286,2027-01-01T21:00Z,Presbyterian,Radford,total,Over 139.5,over,139.5,Bovada,145.0,5.5,2027-01-01T14:15Z,,,,,,0.0
-376292,2027-01-01T19:00Z,Merrimack,Manhattan,total,Over 133.5,over,133.5,Draft Kings,136.1,2.3,2027-01-01T14:15Z,132.5,-1.0,72,68,win,0.0
-376293,2027-01-01T19:00Z,Gardner-Webb,Winthrop,total,Over 157.5,over,157.5,Bovada,159.8,2.3,2027-01-01T14:15Z,157.0,-0.5,72,90,win,0.0
-376287,2027-01-01T22:00Z,Charleston Southern,Longwood,total,Under 161.5,under,161.5,Bovada,159.3,2.2,2027-01-01T14:15Z,,,,,,0.0
-376290,2027-01-01T19:00Z,Saint Peter's,Quinnipiac,total,Over 130.5,over,130.5,Draft Kings,132.7,2.0,2027-01-01T14:15Z,131.5,1.0,60,61,loss,0.0
-376288,2027-01-01T22:00Z,UIC,Belmont,total,Over 135.0,over,135.0,Bovada,137.9,2.6,2027-01-01T17:06Z,,,,,,0.0
+376296,2027-01-02T00:00Z,Fairfield,Rider,spread,Rider +9.5,home,9.5,Draft Kings,7.4,2.1,2026-12-31T20:01Z,9.5,0.0,87,67,loss,0.3
+376292,2027-01-01T19:00Z,Merrimack,Manhattan,spread,Manhattan +3.5,home,3.5,Draft Kings,1.5,2.0,2026-12-31T20:01Z,4.5,-1.0,72.0,68.0,loss,0.1
+376295,2027-01-01T20:00Z,Iona,Siena,total,Under 162.5,under,162.5,Draft Kings,158.6,3.9,2026-12-31T20:01Z,165.5,-3.0,71.0,84.0,win,0.0
+376296,2027-01-02T00:00Z,Fairfield,Rider,total,Over 139.5,over,139.5,Draft Kings,142.3,2.8,2026-12-31T20:01Z,138.5,-1.0,87,67,win,0.0
+376294,2027-01-01T19:00Z,Canisius,Marist,total,Over 130.5,over,130.5,Draft Kings,132.7,2.2,2027-01-01T02:22Z,133.5,3.0,54.0,82.0,win,0.0
+376286,2027-01-01T21:00Z,Presbyterian,Radford,spread,Radford -1.5,home,-1.5,Bovada,-3.8,2.3,2027-01-01T14:15Z,-1.5,0.0,69,77,win,0.7
+376286,2027-01-01T21:00Z,Presbyterian,Radford,total,Over 139.5,over,139.5,Bovada,145.0,5.5,2027-01-01T14:15Z,139.0,-0.5,69,77,win,0.0
+376292,2027-01-01T19:00Z,Merrimack,Manhattan,total,Over 133.5,over,133.5,Draft Kings,136.1,2.3,2027-01-01T14:15Z,132.5,-1.0,72.0,68.0,win,0.0
+376293,2027-01-01T19:00Z,Gardner-Webb,Winthrop,total,Over 157.5,over,157.5,Bovada,159.8,2.3,2027-01-01T14:15Z,157.0,-0.5,72.0,90.0,win,0.0
+376287,2027-01-01T22:00Z,Charleston Southern,Longwood,total,Under 161.5,under,161.5,Bovada,159.3,2.2,2027-01-01T14:15Z,162.5,-1.0,75,71,win,0.0
+376290,2027-01-01T19:00Z,Saint Peter's,Quinnipiac,total,Over 130.5,over,130.5,Draft Kings,132.7,2.0,2027-01-01T14:15Z,131.5,1.0,60.0,61.0,loss,0.0
+376288,2027-01-01T22:00Z,UIC,Belmont,total,Over 135.0,over,135.0,Bovada,137.9,2.6,2027-01-01T17:06Z,134.5,-0.5,66,78,win,0.0
 376324,2027-01-02T19:00Z,USC,Indiana,total,Over 154.5,over,154.5,Draft Kings,156.6,2.1,2027-01-01T17:06Z,,,,,,0.0
 373382,2027-01-02T23:00Z,Alabama,Mississippi State,spread,Mississippi State +1.5,home,1.5,Draft Kings,-2.2,3.7,2027-01-01T20:02Z,,,,,,-0.5
 376309,2027-01-03T01:00Z,Colorado,Oklahoma State,spread,Colorado +12.5,away,-12.5,Draft Kings,-9.6,2.9,2027-01-01T20:02Z,,,,,,0.8
@@ -219,3 +219,41 @@ game_id,start,away,home,market,pick,side,line,book,model,gap,logged_at,close,clv
 376352,2027-01-03T03:00Z,San Diego,Saint Mary's,total,Under 152.5,under,152.5,Draft Kings,150.2,2.3,2027-01-01T22:57Z,,,,,,0.0
 376372,2027-01-03T03:00Z,Cal State Bakersfield,Sacramento State,total,Over 155.5,over,155.5,Draft Kings,157.7,2.2,2027-01-01T22:57Z,,,,,,0.0
 376350,2027-01-03T00:00Z,Santa Clara,Pacific,total,Under 151.5,under,151.5,Draft Kings,149.4,2.1,2027-01-01T22:57Z,,,,,,0.0
+373370,2027-01-02T23:00Z,Delaware,Liberty,spread,Delaware +10.5,away,-10.5,Bovada,-4.4,6.1,2027-01-02T02:11Z,,,,,,1.8
+373354,2027-01-02T21:30Z,Southern Indiana,Southeast Missouri State,spread,Southern Indiana +8.5,away,-8.5,Draft Kings,-4.2,4.3,2027-01-02T02:11Z,,,,,,0.0
+376348,2027-01-03T00:00Z,Denver,San Francisco,spread,Denver +9.5,away,-9.5,Draft Kings,-5.2,4.3,2027-01-02T02:11Z,,,,,,1.3
+373356,2027-01-03T01:00Z,New Mexico,UTEP,spread,UTEP +11.5,home,11.5,Draft Kings,7.8,3.7,2027-01-02T02:11Z,,,,,,-0.3
+373364,2027-01-02T19:00Z,Buffalo,Kent State,spread,Buffalo +7.5,away,-7.5,Draft Kings,-3.8,3.5,2027-01-02T02:11Z,,,,,,-0.1
+373366,2027-01-02T21:00Z,Missouri State,New Mexico State,spread,Missouri State +10.5,away,-10.5,Draft Kings,-6.9,3.3,2027-01-02T02:11Z,,,,,,0.1
+376353,2027-01-03T02:00Z,UC San Diego,Long Beach State,spread,Long Beach State +1.5,home,1.5,Draft Kings,-1.8,3.3,2027-01-02T02:11Z,,,,,,-2.1
+378337,2027-01-02T21:30Z,George Mason,Rhode Island,spread,Rhode Island +4.5,home,4.5,Bovada,1.5,3.0,2027-01-02T02:11Z,,,,,,-1.0
+373352,2027-01-02T22:00Z,East Tennessee State,Samford,spread,East Tennessee State +1.5,away,-1.5,Bovada,1.4,2.9,2027-01-02T02:11Z,,,,,,3.0
+378333,2027-01-02T19:00Z,East Carolina,UAB,spread,East Carolina +7.5,away,-7.5,Draft Kings,-4.6,2.6,2027-01-02T02:11Z,,,,,,0.4
+373362,2027-01-02T19:00Z,Western Michigan,Akron,spread,Western Michigan +9.5,away,-9.5,Bovada,-7.2,2.3,2027-01-02T02:11Z,,,,,,-0.0
+378336,2027-01-02T23:00Z,Loyola Chicago,Richmond,spread,Richmond +1.5,home,1.5,Draft Kings,-0.8,2.3,2027-01-02T02:11Z,,,,,,0.1
+376349,2027-01-03T01:00Z,Pepperdine,Portland,spread,Portland +4.5,home,4.5,Draft Kings,2.3,2.2,2027-01-02T02:11Z,,,,,,-0.4
+376312,2027-01-02T20:00Z,Southern Illinois,Valparaiso,spread,Southern Illinois +5.5,away,-5.5,Bovada,-3.4,2.1,2027-01-02T02:11Z,,,,,,0.5
+376351,2027-01-03T03:00Z,Loyola Marymount,Seattle U,spread,Seattle U -10.5,home,-10.5,Draft Kings,-12.6,2.1,2027-01-02T02:11Z,,,,,,-0.6
+376352,2027-01-03T03:00Z,San Diego,Saint Mary's,spread,San Diego +12.5,away,-12.5,Draft Kings,-10.4,2.1,2027-01-02T02:11Z,,,,,,-0.0
+376349,2027-01-03T01:00Z,Pepperdine,Portland,total,Under 154.5,under,154.5,Draft Kings,150.2,4.3,2027-01-02T02:11Z,,,,,,0.0
+376353,2027-01-03T02:00Z,UC San Diego,Long Beach State,total,Over 143.5,over,143.5,Draft Kings,147.6,4.1,2027-01-02T02:11Z,,,,,,0.0
+373346,2027-01-02T20:00Z,Southern Miss,Georgia Southern,total,Over 159.0,over,159.0,Bovada,163.1,3.9,2027-01-02T02:11Z,,,,,,0.0
+373348,2027-01-02T18:00Z,South Alabama,App State,total,Under 134.5,under,134.5,Draft Kings,130.5,3.5,2027-01-02T02:11Z,,,,,,0.0
+373333,2027-01-03T01:00Z,Northern Colorado,Montana State,total,Under 152.5,under,152.5,Draft Kings,149.0,3.5,2027-01-02T02:11Z,,,,,,0.0
+376314,2027-01-02T19:00Z,Evansville,Northern Iowa,total,Under 149.0,under,149.0,Bovada,145.6,3.2,2027-01-02T02:11Z,,,,,,0.0
+373357,2027-01-03T01:15Z,Nevada,Wyoming,total,Under 148.5,under,148.5,Draft Kings,145.3,3.2,2027-01-02T02:11Z,,,,,,0.0
+373344,2027-01-02T19:00Z,Troy,James Madison,total,Under 145.5,under,145.5,Bovada,142.4,3.1,2027-01-02T02:11Z,,,,,,0.0
+373365,2027-01-02T19:00Z,Ball State,Massachusetts,total,Under 144.5,under,144.5,Draft Kings,141.5,3.0,2027-01-02T02:11Z,,,,,,0.0
+373362,2027-01-02T19:00Z,Western Michigan,Akron,total,Under 148.5,under,148.5,Draft Kings,145.2,3.0,2027-01-02T02:11Z,,,,,,0.0
+373334,2027-01-02T21:00Z,Portland State,Montana,total,Under 147.0,under,147.0,Bovada,143.8,2.9,2027-01-02T02:11Z,,,,,,0.0
+376313,2027-01-02T22:00Z,Indiana State,Illinois State,total,Under 144.5,under,144.5,Bovada,141.9,2.6,2027-01-02T02:11Z,,,,,,0.0
+373372,2027-01-02T21:00Z,North Carolina A&T,Charleston,total,Under 157.5,under,157.5,Draft Kings,155.0,2.5,2027-01-02T02:11Z,,,,,,0.0
+373376,2027-01-03T00:00Z,Northeastern,UNC Wilmington,total,Over 155.5,over,155.5,Draft Kings,158.0,2.5,2027-01-02T02:11Z,,,,,,0.0
+376371,2027-01-03T01:00Z,Cal Poly,California Baptist,total,Under 154.5,under,154.5,Draft Kings,152.0,2.5,2027-01-02T02:11Z,,,,,,0.0
+373337,2027-01-02T22:00Z,Utah Tech,Eastern Washington,total,Under 162.5,under,162.5,Bovada,160.2,2.3,2027-01-02T02:11Z,,,,,,0.0
+376321,2027-01-02T23:00Z,UCLA,Maryland,total,Over 146.5,over,146.5,Draft Kings,149.1,2.3,2027-01-02T02:11Z,,,,,,0.0
+376310,2027-01-03T03:00Z,BYU,Arizona State,total,Over 150.5,over,150.5,Draft Kings,152.8,2.3,2027-01-02T02:11Z,,,,,,0.0
+378337,2027-01-02T21:30Z,George Mason,Rhode Island,total,Under 138.5,under,138.5,Bovada,136.4,2.1,2027-01-02T02:11Z,,,,,,0.0
+378332,2027-01-02T19:00Z,UTSA,Temple,total,Over 151.5,over,151.5,Draft Kings,153.7,2.0,2027-01-02T02:11Z,,,,,,0.0
+373351,2027-01-02T21:00Z,Tennessee Tech,Furman,total,Under 171.5,under,171.5,Bovada,169.5,2.0,2027-01-02T02:11Z,,,,,,0.0
+378336,2027-01-02T23:00Z,Loyola Chicago,Richmond,total,Under 148.5,under,148.5,Draft Kings,146.5,2.0,2027-01-02T02:11Z,,,,,,0.0
